@@ -27,6 +27,7 @@
 | Event-driven архитектура (концепция и паттерны) | [`architecture/event/babichchat-event-architecture.md`](architecture/event/babichchat-event-architecture.md) |
 | Как пользоваться event-архитектурой (инструкция) | [`architecture/event/how-to-use-event-architecture.md`](architecture/event/how-to-use-event-architecture.md) — ментальная модель, рецепт нового сценария, DoD |
 | Доменные события: ядро шины и подписчики | [`architecture/event/domain-event-module-layers.md`](architecture/event/domain-event-module-layers.md) |
+| Покупка и использование еды: транзакции, блокировки и атомарность | [`architecture/shop/purchase-transaction.md`](architecture/shop/purchase-transaction.md) |
 | Read status / seen-by | [`architecture/chat/read-status.md`](architecture/chat/read-status.md) |
 | Лавина планировщиков при clock leap (fixedRate → fixedDelay) | [`architecture/chat/scheduler-clock-leap-fixed-rate-avalanche.md`](architecture/chat/scheduler-clock-leap-fixed-rate-avalanche.md) |
 | LocationFeature — главное меню локации, разделы и действия | [`architecture/chat/location-feature.md`](architecture/chat/location-feature.md) |
@@ -46,3 +47,11 @@
 | архитектура election-сценария | [`scenarios/2. the-first-election.md`](scenarios/2.%20the-first-election.md) (таблицы Layers 1–4) |
 | Мобильный shell: раскладки, навигация в URL, один список пунктов, `⋮`, touch-жесты | [`architecture/ui/mobile-shell.md`](architecture/ui/mobile-shell.md) |
 | Темизация UI: 4 темы, скин через design tokens | [`architecture/ui/theming.md`](architecture/ui/theming.md) |
+
+### Статусы сценариев
+
+| Сценарий | Статус |
+|----------|--------|
+| №1–№3.1 | Реализованы |
+| №3.2 Меню работ | Черновик |
+| №4 Продуктовый магазин | Каталог, покупка и использование еды реализованы; URL вкладок комнаты и общая корзина ещё не реализованы |

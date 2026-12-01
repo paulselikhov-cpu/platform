@@ -58,6 +58,11 @@ cd babich-app && SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/chatdb_t
 cd babich-app && mvn clean test -Dtest=TestClassName
 ```
 
+Если задана локальная переменная окружения `JOKS_DEFAULT_PASSWORD`, при запуске
+без профиля `prod` backend создаёт аккаунт `joks` и персонажа `Павел` в
+Центральном районе; пароль аккаунта синхронизируется со значением переменной.
+Пароль кодируется штатным BCrypt и не хранится в исходниках.
+
 ### Запуск на другом порту без вайпа dev-БД
 
 В `application.yaml` стоит `ddl-auto: create` — каждый старт **пересоздаёт таблицы** и стирает

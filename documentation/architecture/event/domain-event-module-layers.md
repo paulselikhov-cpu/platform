@@ -9,7 +9,7 @@
 
 | Слайс | Пакет | Роль |
 |---|---|---|
-| Ядро событий | `com.platform.chat.engines.domainEvent` | Конверт `DomainEvent`, словарь фактов `EventType`, `enums/ScopeType`, **конкретные события `events/*`** (7 фактов), порт публикации `service/DomainEventPublisher` |
+| Ядро событий | `com.platform.chat.engines.domainEvent` | Конверт `DomainEvent`, словарь фактов `EventType`, `enums/ScopeType`, **конкретные события `events/*`** (8 фактов), порт публикации `service/DomainEventPublisher` |
 | Реакции | `com.platform.chat.features.domainEvent` | Подписчики `listeners/*`: `NotificationEventListener`, `CharacterUpdatedEventListener`, `TransactionLogEventListener` |
 
 Зависимость строго однонаправленная: `chat.features.domainEvent → chat.engines.domainEvent`.
@@ -42,6 +42,7 @@
 | `events/CoinsChangedEvent`, `events/XpChangedEvent` | ядро | баланс монет / XP изменился |
 | `events/ElectionStartedEvent`, `events/ElectionClosedEvent` | ядро | выборы губернатора начались / закрылись |
 | `events/PollClosedEvent` | ядро | любое голосование закрылось |
+| `events/ItemPurchasedEvent` | ядро | персонаж совершил покупку в системном магазине |
 | `service/DomainEventPublisher` | ядро | единственная точка публикации (обёртка над Spring `ApplicationEventPublisher`) |
 | `listeners/NotificationEventListener` | реакции | `Notification` в БД + WS-пуш в `/queue/notifications` |
 | `listeners/CharacterUpdatedEventListener` | реакции | WS-пуш в `/queue/character-updated` (фронт делает `refresh()`) |
@@ -64,6 +65,7 @@
 | `CoinsChangedEvent`, `XpChangedEvent` | `CoinService` (`modules.coin`) | `giveCoins` / `takeCoins` / `giveXp` |
 | `ElectionStartedEvent`, `ElectionClosedEvent` | `ElectionService` (`modules.governorElection`) | инициация / закрытие выборов |
 | `PollClosedEvent` | `PollResultDispatcher` (ядро голосований) | после обработки результата любого голосования |
+| `ItemPurchasedEvent` | `ShopService` (фича магазина) | после успешного списания монет и обновления склада, инвентаря и кошелька |
 
 ## 4. Контракт подписчика
 

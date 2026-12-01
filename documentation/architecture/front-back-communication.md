@@ -198,3 +198,25 @@
 - Отсутствие онбординг-сущности отдаётся как **204 No Content**, а не 404: `GET /api/chat/users/{userId}/characters?districtId=` возвращает 204, если персонажа в районе ещё нет (фронт превращает это в `null`). Так «ещё не создан» не путается ни с ошибкой доступа (403), ни с сетевым сбоем.
 - Игровые события (монеты, XP, покупка локации, выборы) доходят до фронта не напрямую, а через механизм **DomainEvent → NotificationEventListener → WS-пуш** в `/user/queue/notifications`.
 - Реализация присутствия в реальном времени идёт в основном через WS (`/topic/location.{id}.presence`, `/topic/locations.presence-counts`); REST-эндпоинты `online-count`/`online-ids` помечены на фронте `@not_used`.
+
+## 4. Магазин
+
+Backend API реализован в `ShopController` (`babich-app`, `/api/shops`).
+При первом открытии товаров или корзины для пары магазин/персонаж Angular
+загружает товары и баланс, повторно запрашивает актуальные остатки и баланс
+перед подтверждением оплаты, а покупку отправляет из корзины через
+`ShopApiService`. Корзина остаётся в `localStorage`; `GET /catalog` не
+используется UI. Экран инвентаря загружает общий инвентарь персонажа, а
+использование еды обновляет остаток и энергию из ответа backend.
+
+| Метод и путь | Назначение |
+|---|---|
+| `GET /api/shops/catalog` | Общий каталог `CatalogItem`; пищевые поля есть у товаров типа `FOOD`. |
+| `GET /api/shops/{locationId}/items?characterId={id}` | `ShopProductsService.load` загружает товары и остатки выбранного магазина. |
+| `GET /api/shops/{locationId}/balance?characterId={id}` | `ShopProductsService.load` загружает начальный баланс; `ShopProductsService.refreshForPayment` повторно загружает баланс и товары перед подтверждением покупки. |
+| `GET /api/shops/inventory?characterId={id}` | `InventoryPage` загружает типы и предметы инвентаря персонажа. |
+| `POST /api/shops/inventory/{catalogItemId}/use?characterId={id}` | Использует одну единицу еды; возвращает остаток количества, фактически восстановленную и текущую энергию. |
+| `POST /api/shops/{locationId}/purchase?characterId={id}` | `BacketPanelComponent` отправляет `{ items: [{ itemId, quantity }] }`; списание монет, уменьшение остатков, обновление инвентаря и кошелька магазина атомарны. |
+| `PUT /api/shops/{locationId}/stock?characterId={id}` | Пополнение `{ catalogItemId, quantity, unitPrice }`; доступно директору/сотруднику магазина и ADMIN. |
+
+Для всех запросов с `characterId` контроллер проверяет, что персонаж принадлежит аутентифицированному пользователю. Покупка дополнительно ограничена районом системного магазина. Успешная покупка публикует `ItemPurchasedEvent` и `CharacterUpdatedEvent`; использование предмета публикует `CharacterUpdatedEvent`.

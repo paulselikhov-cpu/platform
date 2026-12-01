@@ -1,7 +1,7 @@
 # Системная модель — карта кода BabichChat
 
 > Файл про **факты**: что реально есть в коде (babich-app, Spring Boot) и где искать.
-> Написан по коду на момент коммита `7621efe`. При изменении сущностей/модулей — актуализировать.
+> При изменении сущностей/модулей — актуализировать соответствующие разделы.
 > Намерение и игровые механики — в [`vision/concept.md`](../vision/concept.md).
 
 ## Структура backend
@@ -34,6 +34,7 @@ com/platform/
         ├── domainEvent/        # подписчики на события — доставка (нотификации, WS, аудит)
         ├── gang/               # Gang/GangMember (задел)
         ├── governorElection/   # ElectionService, ElectionResult + REST выборов
+        ├── shop/               # каталог, склад, инвентарь, покупка и REST `/api/shops`
         └── work/               # WorkService (тап-фарм)
 ```
 
@@ -48,7 +49,29 @@ com/platform/
   reason-enum `CoinUpdateReason` в ядре аудита) → события `CoinsChangedEvent`/
   `XpChangedEvent` из ядра событий → `TransactionLogEventListener` пишет аудит
   в `TransactionLog`. Отдельных сущностей CoinBalance/Energy нет — поля на ChatUser.
-- **Энергия**: `EnergyService`, вычисление регенерации от `energyLastUpdated`.
+- **Магазин**: `chat.features.shop` хранит общий каталог `CatalogItem` с
+  типовыми деталями `Food`, остатки `LocationItem`, инвентарь `UserItem` и
+  `LocationWallet`.   `LocationItem` и `UserItem` ссылаются на `CatalogItem`;
+  `CatalogItem` использует JPA `JOINED`-наследование, у `Food` отдельная
+  таблица характеристик с общим PK/FK каталога.
+  `ShopService.purchase` блокирует строки склада, списывает монеты через
+  `CoinService` и в одной транзакции обновляет склад, инвентарь и кошелёк;
+  после покупки публикует `ItemPurchasedEvent` и `CharacterUpdatedEvent`.
+  REST API `/api/shops` доступен владельцу персонажа;
+  покупать могут персонажи своего района, пополнять склад — директор/сотрудник магазина
+  или ADMIN. Каталог и стартовые остатки засеиваются в `data.sql`. Frontend
+  загружает товары и баланс через `ShopApiService`, обновляет их перед
+  подтверждением покупки; покупка проводится backend, корзина остаётся в
+  `localStorage`. `GET /api/shops/inventory` возвращает предметы персонажа;
+  `POST /api/shops/inventory/{catalogItemId}/use` атомарно использует одну
+  единицу еды, возвращает фактически восстановленную и текущую энергию и
+  публикует `CharacterUpdatedEvent`. Использование недоступно при полной
+  энергии, предмет в таком случае не списывается. URL инвентаря задаётся
+  query-параметрами `inventory=1` и `inventoryType`; мобильный shell показывает
+  полноэкранную страницу, desktop — модальное окно.
+- **Энергия**: `EnergyService`, вычисление регенерации от `energyLastUpdated`;
+  восстановление и списание блокируют строку `ChatUser`, чтобы конкурентные
+  изменения энергии не теряли обновления.
   Redis пока не подключён (план — см. architecture/realtime/scale-targets-and-redis.md).
 - **Уровень**: `PersonLevel` — enum с XP-порогами (`PersonLevel.fromXp`),
   сервис `PersonLevelService` (гейты: `hasMinLevel`, порог следующего уровня для UI).
@@ -67,12 +90,18 @@ com/platform/
   `PollCloseCheckHandler` (через SchedulerGateway) → `PollResultDispatcher` →
   `ElectionResultHandlerAdapter` назначает GOVERNOR (member с systemRole = GOVERNOR + MODERATOR) в мэрии.
   Настройки выборов — в `district_settings` (DistrictSettings).
+- **Комнатные фичи**: `RoomFeatureStore` и `resolveRoomFeature`
+  поддерживают локальные вкладки для конкретного `room.code`. Для
+  `GENERAL_MARKET_MAIN` есть вкладки «Продукты» и «Корзина». Корзина привязана
+  к `characterId` и хранится в `localStorage` по ключу
+  `babich_market_cart_{characterId}`; товары в корзине используют код продукта
+  как стабильный ключ, а цены синхронизируются при загрузке каталога.
 
 ## Что из концепции ещё НЕ реализовано
 
-Группировки (Gang/GangMember), полиция (PoliceRecord), банк (Deposit),
-магазин, Charter, PostRank, квоты, инвентарь,
-рынок недвижимости — сущностей в коде нет. Планы — в concept.md и сценариях.
+Группировки (Gang/GangMember), полиция (PoliceRecord), банк (Deposit), Charter,
+PostRank, квоты, рынок недвижимости — сущностей в коде нет. Планы — в
+concept.md и сценариях.
 
 ## Приоритет источников истины
 

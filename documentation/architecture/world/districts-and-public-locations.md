@@ -91,6 +91,8 @@ Enum `LocationType` (`enums/LocationType.java`, зеркало
 | POLICE_OFFICER | POLICE_STATION | N | Полицейский (фиксированное число слотов на район) |
 | BANK_DIRECTOR | BANK | 1 | Директор банка |
 | BANK_EMPLOYEE | BANK | N | Сотрудник банка |
+| GENERAL_MARKET_DIRECTOR | GENERAL_MARKET | 1 | Директор магазина (локальная роль MODERATOR) |
+| GENERAL_MARKET_EMPLOYEE | GENERAL_MARKET | N | Сотрудник магазина |
 | REAL_ESTATE_DIRECTOR | REAL_ESTATE_MARKET | 1 | Владелец рынка недвижимости |
 
 ### Членство и должности в системных локациях
