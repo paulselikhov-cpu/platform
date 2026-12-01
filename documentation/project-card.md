@@ -18,6 +18,7 @@
 | **Системная модель (карта кода)** | [`system-model/mvp-ai-brief.md`](system-model/mvp-ai-brief.md) | AI | Что реально есть в коде: модули, сущности, где искать |
 | **Шпаргалка фронт↔бэк** | [`architecture/front-back-communication.md`](architecture/front-back-communication.md) | AI | Все REST-ручки и WS-топики |
 | **Команды** | [`commands.md`](commands.md) | AI (актуализирует) | Сборка/запуск backend, frontend, Docker |
+| **Android / Capacitor** | [`capacitor.md`](capacitor.md) | AI | LAN-debug приложение, сборка, синхронизация и запуск на телефоне |
 
 ## Архитектурные заметки (AI, "как реализовано")
 

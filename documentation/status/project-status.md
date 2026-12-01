@@ -28,3 +28,9 @@
 | IDOR: `characterId`/`userId` из query-параметров проверяются на владельца (`ChatUserService.assertCharacterOwnedBy` / `assertAccountIsSelfOrAdmin`), закрытие выборов — только ADMIN | ✅ Реализовано |
 | Границы слоёв chat: устранён цикл `engines.poll ↔ features.governorElection` (константа → `PollCheckType`), `ModuleBoundaryTest` без исключающих фильтров + тесты на исходниках | ✅ Реализовано (см. `architecture/modules/module-boundaries.md`) |
 | JWT-секрет и логирование: `jwt.secret` из `${JWT_SECRET}`, в лог не попадает кусок токена | ✅ Реализовано |
+
+### Мобильная сборка
+
+| Задача | Статус |
+|--------|--------|
+| Android debug-прототип на Capacitor для проверки по локальной Wi-Fi сети | ✅ Проект и debug APK собраны; инструкция — [`capacitor.md`](../capacitor.md) |
