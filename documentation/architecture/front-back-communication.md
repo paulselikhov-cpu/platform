@@ -59,8 +59,9 @@
 | `districtService.getAllDistricts()` | `features/district-select/district-select.ts`; `features/sidebar/sidebar/sidebar.ts` | `GET /api/districts`, `DistrictController.getAllDistricts` | Список всех районов. |
 | `districtService.getDistrictById(id)` | не используется в UI | `GET /api/districts/{id}`, `DistrictController.getDistrictById` | Район по id с системными локациями. |
 | `districtService.getSystemLocations(districtId)` | `shared/components/modals/district-info-modal/district-info-modal.ts` | `GET /api/districts/{id}/system-locations`, `DistrictController.getSystemLocations` | Системные локации района (мэрия, площадь Ленина и т.д.). |
-| `districtService.getSettings(districtId)` | `shared/components/modals/district-settings-modal/district-settings-modal.ts` | `GET /api/districts/{districtId}/settings`, `DistrictSettingsController.getSettings` | Настройки района (админ-панель, ADMIN/MODERATOR). |
-| `districtService.updateSettings(districtId, body)` | `shared/components/modals/district-settings-modal/district-settings-modal.ts` | `PUT /api/districts/{districtId}/settings`, `DistrictSettingsController.updateSettings` | Обновить настройки района (ADMIN/MODERATOR). |
+| `districtService.getSettings(districtId)` | `shared/menu/district-settings-menu/district-settings-menu.ts` | `GET /api/districts/{districtId}/settings`, `DistrictSettingsController.getSettings` | Настройки района (админ-панель, ADMIN/MODERATOR). |
+| `districtService.updateSettings(districtId, body)` | `shared/menu/district-settings-menu/district-settings-menu.ts` | `PUT /api/districts/{districtId}/settings`, `DistrictSettingsController.updateSettings` | Обновить настройки района (ADMIN/MODERATOR). |
+| `districtService.getTransactions(districtId, characterId, filters)` | `shared/components/district-transactions-table/district-transactions-table.ts` | `GET /api/districts/{districtId}/transactions?characterId={id}&page=&size=&from=&to=&characterQuery=&resourceType=&reason=&direction=&relatedEntityId=`, `DistrictTransactionController.getTransactions` | Страница аудита изменений баланса персонажей района; доступ ADMIN/MODERATOR, фильтры по дате, персонажу/аккаунту, ресурсу, причине, направлению и связанной сущности. |
 
 ### 1.5. Локации
 
