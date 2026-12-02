@@ -28,6 +28,9 @@ LAN-адрес в этой инструкции и сообщении deploy-с�
 приложение с корневым `baseHref: "/"` в
 `platform-ui/dist/babich-chat-mobile/browser`. Обычная standalone-сборка остаётся
 с `baseHref: "/babich-chat/"`.
+Повторные одинаковые toast-уведомления используют лёгкий haptic impact через
+`@capacitor/haptics`; в мобильном браузере используется `navigator.vibrate`,
+если браузер поддерживает эту возможность.
 
 ## Первый запуск Android-проекта
 
