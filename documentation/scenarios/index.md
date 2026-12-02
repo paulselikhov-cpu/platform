@@ -2,7 +2,7 @@
 
 | Сценарий | Статус | Файл |
 |----------|--------|------|
-| №1. Первый вход в дефолтный район | ✅ Реализовано | [1. entry-default-district.md](1.%20entry-default-district.md) |
+| №1. Первый вход в дефолтный район | ✅ Реализовано (после входа и регистрации сразу открывается выбор района) | [1. entry-default-district.md](1.%20entry-default-district.md) |
 | №1.1. Создание персонажа | ✅ Реализовано | [1.1 сreate-character.md](1.1%20сreate-character.md) |
 | №1.2. Удаление персонажа из района | ❌ Не реализовано (файл пуст) | [1.2 delete-person-from-district.md](1.2%20delete-person-from-district.md) |
 | №2. Первые выборы | ✅ Реализовано (backend + frontend, event-driven: ElectionResultHandlerAdapter + PollClosedEvent) | [2. the-first-election.md](2.%20the-first-election.md) |

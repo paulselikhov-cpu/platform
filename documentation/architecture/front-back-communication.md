@@ -25,7 +25,7 @@
 |---|---|---|---|
 | `authService.login(req)` | `features/auth/login/login.ts` | `POST /api/auth/login`, `AuthController.login` | Авторизация; сохраняет `token`+`user` в localStorage, ставит сигнал `currentUser`. |
 | `authService.register(req)` | `features/auth/register/register.ts` | `POST /api/auth/register`, `AuthController.register` | Регистрация; сохраняет сессию (аналогично login). |
-| `authService.logout()` | `features/main-menu/main-menu.ts`, `shared/components/modals/settings-modal/settings-modal.ts`, `shared/components/user-menu/user-menu.ts` | — (клиентская очистка, REST-ручки нет) | Чистит localStorage и сессию, редирект на `/login`. |
+| `authService.logout()` | `features/district-select/district-select.ts`, `shared/components/modals/settings-modal/settings-modal.ts`, `shared/components/user-menu/user-menu.ts` | — (клиентская очистка, REST-ручки нет) | Чистит localStorage и сессию, редирект на `/login`. |
 
 ### 1.2. Пользователи (legacy CRUD)
 
