@@ -16,6 +16,9 @@
 | Задача | Статус |
 |--------|--------|
 | Реформа модели локаций (LocationUser, упразднение LocationPost, авто-членство удалено) | ✅ Реализовано (см. architecture/location/location-members-reform-plan.md) |
+| Карточка локации с XP/уровнем и админское управление XP всех локаций района | ✅ Реализовано |
+| Общая сущность кошелька для игровых персонажей и локаций | ✅ Реализовано |
+| Отображение и администрирование баланса локации в карточке и таблице района | ✅ Реализовано |
 | Replay доменных событий из `event_publication` (JSON-десериализация Jackson) | ✅ Исправлено (см. architecture/event/domain-event-module-layers.md §6) |
 | R2: STOMP Broker Relay (RabbitMQ/Artemis) вместо SimpleBroker | ❌ Не начат |
 | R3: Presence/online-счётчики/unread → Redis | ❌ Не начат |

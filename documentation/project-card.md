@@ -24,6 +24,7 @@
 
 | Тема | Файл |
 |------|------|
+| Общие кошельки персонажей и локаций: владельцы, типы и блокировки баланса | [`architecture/economy/wallet-model.md`](architecture/economy/wallet-model.md) |
 | Event-driven архитектура (концепция и паттерны) | [`architecture/event/babichchat-event-architecture.md`](architecture/event/babichchat-event-architecture.md) |
 | Как пользоваться event-архитектурой (инструкция) | [`architecture/event/how-to-use-event-architecture.md`](architecture/event/how-to-use-event-architecture.md) — ментальная модель, рецепт нового сценария, DoD |
 | Доменные события: ядро шины и подписчики | [`architecture/event/domain-event-module-layers.md`](architecture/event/domain-event-module-layers.md) |

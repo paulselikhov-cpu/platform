@@ -15,7 +15,8 @@ com/platform/
     │   ├── chatUser/           # ChatUser (персонаж), EnergyService, ChatUserService
     │   ├── district/           # District, DistrictSettings
     │   ├── location/           # Location, LocationUser, шаблоны локаций, порты
-    │   └── room/               # Room, статусы прочтения, порты чистки
+    │   ├── room/               # Room, статусы прочтения, порты чистки
+    │   └── wallet/             # Wallet, WalletType, WalletRepository
     ├── engines/                # 2: универсальные платформенные движки
     │   ├── application/        # ядро процесса заявки (Application, HandlerRegistry)
     │   │                       # (см. architecture/application/application-module-layers.md)
@@ -41,18 +42,25 @@ com/platform/
 
 ## Ключевые факты по персонажу и экономике
 
-- **ChatUser** (персонаж, один на район у User) несёт: `coinBalance`, `xpUser`,
+- **ChatUser** (персонаж, один на район у User) ссылается на `Wallet` типа
+  `USER_WALLET` через `wallet_id`; XP и другие игровые характеристики остаются
+  на `ChatUser`. Баланс хранится только в `Wallet`.
+  `Location` также ссылается на `Wallet` типа `LOCATION_WALLET`.
+  `Wallet` хранит `id`, `balance` и `wallet_type`.
+  `ChatUser` также несёт: `xpUser`,
   `xpGang`, `energy` + `energyLastUpdated`, `gameStatus` (по умолчанию HOMELESS),
   `profession` (enum, по умолчанию DVORNIK), `civicRole` (enum CivicRole:
   DEPATY, DIRECTOR, HIRED_WORKER, UNEMPLOYED, POLICEMAN, BUSINESSMAN, CONVICTED),
   `passportId`, `workLicenceId`, `districtId`.
 - **Экономика**: все начисления через `CoinService` (`giveCoins`/`takeCoins`/`giveXp`,
-  reason-enum `CoinUpdateReason` в ядре аудита) → события `CoinsChangedEvent`/
+  reason-enum `CoinUpdateReason` в ядре аудита) → блокирует и меняет
+  `Wallet` персонажа, затем публикует событие `CoinsChangedEvent`/
   `XpChangedEvent` из ядра событий → `TransactionLogEventListener` пишет аудит
-  в `TransactionLog`. Отдельных сущностей CoinBalance/Energy нет — поля на ChatUser.
+  в `TransactionLog`. API продолжает возвращать баланс персонажа как `coinBalance`.
 - **Магазин**: `chat.features.shop` хранит общий каталог `CatalogItem` с
-  типовыми деталями `Food`, остатки `LocationItem`, инвентарь `UserItem` и
-  `LocationWallet`.   `LocationItem` и `UserItem` ссылаются на `CatalogItem`;
+  типовыми деталями `Food`, остатки `LocationItem` и инвентарь `UserItem`.
+  Кошелёк магазина — общий `Wallet` типа `LOCATION_WALLET`.
+  `LocationItem` и `UserItem` ссылаются на `CatalogItem`;
   `CatalogItem` использует JPA `JOINED`-наследование, у `Food` отдельная
   таблица характеристик с общим PK/FK каталога.
   `ShopService.purchase` блокирует строки склада, списывает монеты через
@@ -82,6 +90,13 @@ com/platform/
 - **Уровень**: `PersonLevel` — enum с XP-порогами (`PersonLevel.fromXp`),
   сервис `PersonLevelService` (гейты: `hasMinLevel`, порог следующего уровня для UI).
   Отдельной таблицы уровней нет.
+- **Прогресс локации**: XP хранится в `locations.xp_location`, уровень вычисляется через
+  `LocationLevel` по тем же порогам, что и у персонажа; отдельная таблица уровня не нужна.
+  `LocationResponse` отдаёт XP, уровень, порог следующего уровня и изображение шаблона.
+  `LocationResponse` также отдаёт баланс кошелька; таблица локаций администратора
+  показывает его без возможности редактирования.
+  В настройках района ADMIN может просматривать локации и задавать их XP; автоматическое
+  начисление XP локациям пока не реализовано.
 - **Заявки**: ядро процесса — `chat.engines.application` (`Application`,
   `ApplicationType`, `ApplicationStatus`, порт `ApplicationHandler`, решение
   `ApplicationDecision`, реестр `ApplicationHandlerRegistry`, команды

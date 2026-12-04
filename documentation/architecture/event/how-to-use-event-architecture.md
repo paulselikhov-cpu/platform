@@ -239,8 +239,9 @@ eventPublisher.publish(new SomeEvent(...));
 @Transactional
 public void giveCoins(Long userId, long amount, CoinUpdateReason reason, Long relatedEntityId) {
     ChatUser user = getUser(userId);
-    user.setCoinBalance(user.getCoinBalance() + amount);      // 1. меняем состояние
-    chatUserRepository.save(user);                            // 2. сохраняем в БД
+    Wallet wallet = getWalletForUpdate(user);
+    wallet.setBalance(wallet.getBalance() + amount);          // 1. меняем состояние
+    walletRepository.save(wallet);                            // 2. сохраняем в БД
     eventPublisher.publish(
             new CoinsChangedEvent(userId, amount, reason, relatedEntityId)); // 3. публикуем факт
 }
