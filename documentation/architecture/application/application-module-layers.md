@@ -1,7 +1,7 @@
 # Модуль заявок: ядро процесса и исполнители
 
 > Факты о текущей реализации (после рефакторинга модуля заявок). Намерение —
-> `vision/concept.md`, сценарий — `scenarios/3.1 work-licence-application.md`,
+> `vision/concept.md`,
 > карта кода — `system-model/mvp-ai-brief.md`.
 
 ## 1. Два слайса вместо одного «разорванного»
@@ -9,7 +9,7 @@
 | Слайс | Пакет | Роль |
 |---|---|---|
 | Ядро процесса | `com.platform.chat.engines.application` | Жизненный цикл заявки: `Application`, `ApplicationType`, `ApplicationStatus`, порт `ApplicationHandler`, решение `ApplicationDecision`, реестр `ApplicationHandlerRegistry`, команды `ApplicationService`, чтения `ApplicationQueryService`, DTO `ApplicationSummary`, `ApplicationMessages` (i18n) |
-| Исполнители + REST | `com.platform.chat.features.application` | Стратегии `RegisterPassport` / `RegisterWorkLicence` (эффект на `ChatUser` через `ChatUserService`), подача `ApplicationSubmissionService`, `ApplicationController`, DTO модерации `ApplicationView` + `ApplicationViewAssembler` (имена заявителей — через публичный API `auth::userService`, без доступа в чужой репозиторий) |
+| Исполнители + REST | `com.platform.chat.features.application` | Стратегия `RegisterPassport` (эффект на `ChatUser` через `ChatUserService`), подача `ApplicationSubmissionService`, `ApplicationController`, DTO модерации `ApplicationView` + `ApplicationViewAssembler` (имена заявителей — через публичный API `auth::userService`, без доступа в чужой репозиторий) |
 
 Зависимость строго однонаправленная: `chat.features.application → chat.engines.application`.
 Ядро не знает ни про `chat.domain.chatUser`, ни про `auth`, ни про web.
@@ -31,7 +31,7 @@ entity ядра на него ссылалась — это давало нап�
 | Событие | Кто публикует | Почему |
 |---|---|---|
 | `ApplicationResolvedEvent` | `ApplicationService` (ядро) | факт уровня процесса «заявка решена»; подписчик `NotificationEventListener` уведомляет заявителя |
-| `CharacterUpdatedEvent` | стратегия — через `ApplicationDecision.events()` | знание «я изменил персонажа» есть только у стратегии (выдача паспорта/лицензии) |
+| `CharacterUpdatedEvent` | стратегия — через `ApplicationDecision.events()` | знание «я изменил персонажа» есть только у стратегии выдачи паспорта |
 
 Ядро публикует оба вида, но конкретных типов событий-последствий не импортирует:
 они приезжают в решении и уходят циклом `decision.events().forEach(eventPublisher::publish)`
@@ -71,7 +71,7 @@ public interface ApplicationHandler {
 | `ApplicationNotFoundException` | 400 | approve/reject по несуществующему id |
 | `ApplicationAlreadyResolvedException` | 400 | заявка уже в APPROVED/REJECTED |
 | `ApplicationSubmissionRejectedException` | 400 | подача отклонена правилом (дубль документа, вторая незакрытая заявка типа) |
-| `AccessDeniedException` (Spring Security) | 403 | модерация не сотрудником мэрии — фронт по 403 показывает «нет доступа» |
+| `AccessDeniedException` (Spring Security) | 403 | модерация не ADMIN/MODERATOR или мэром — фронт по 403 показывает «нет доступа» |
 | `ApplicationHandlerMissingException` | 400 (fallback RuntimeException) | для типа заявки нет стратегии |
 
 Отсутствие персонажа у аккаунта отдаётся 400 с текстом

@@ -203,7 +203,7 @@ eventPublisher.publish(new SomeEvent(...));
 
 ## 5. Пошаговый рецепт «новый сценарий на событиях»
 
-Это универсальная последовательность. Пример — «Обжаловать губернатора»
+Это универсальная последовательность. Пример — «Обжаловать мэра»
 (вторая итерация сценария выборов) или любой будущий сценарий.
 
 ### Шаг 0. Определи «факт» (главное!)
@@ -306,11 +306,11 @@ public void giveCoins(Long userId, long amount, CoinUpdateReason reason, Long re
 1. `ElectionService.closeElection` закрывает голосование через `PollService` —
    всё в одной транзакции.
 2. `PollResultDispatcher.dispatch(closed)` выбирает `PollResultHandler` по
-   `PollType.ELECTION` — `ElectionResult` назначает губернатора (в мэрии
-   `LocationUser.systemRole = GOVERNOR`) и **сам** публикует `PollClosedEvent`.
+   `PollType.ELECTION` — `ElectionResult` назначает победителя мэром
+   (`ChatUser.civicRole = MAYOR`) и **сам** публикует `PollClosedEvent`.
 3. `ElectionService` публикует `ElectionClosedEvent` (с именем победителя).
 4. `NotificationEventListener.onElectionClosed` ловит `ElectionClosedEvent`,
-   рассылает «Губернатором избран ...» всем жителям района + WS-пуш.
+   рассылает уведомление об избрании мэра жителям района + WS-пуш.
 
 
 ---

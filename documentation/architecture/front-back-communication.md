@@ -49,8 +49,9 @@
 | `chatUserService.getChatUserLevel(userId)` | `services/current-chat-user.service.ts` (`loadUserLevel`) | `GET /api/chat/users/{id}/level`, `ChatUserController.getChatUserLevelById` | Текущий уровень персонажа. |
 | `chatUserService.getXpThreshold(characterId)` | `services/current-chat-user.service.ts` | `GET /api/chat/users/{id}/xp-threshold`, `ChatUserController.getChatUserXpThreshold` | Порог XP следующего уровня (для прогресс-бара). |
 | `chatUserService.getDistrictCharacters(districtId)` | `shared/components/district-users-table/district-users-table.ts` | `GET /api/chat/users/district/{districtId}`, `ChatUserController.listDistrictCharacters` | Список персонажей района (админская таблица, роль ADMIN). |
+| `chatUserService.getDistrictMayor(districtId)` | `shared/menu/district-info-menu/district-info-menu.ts` | `GET /api/chat/users/district/{districtId}/mayor`, `ChatUserController.getDistrictMayor` | Имя и id мэра района; если мэра нет — `204 No Content`. |
 | `chatUserService.updateRole(characterId, role)` | не используется в UI | `PUT /api/chat/users/{characterId}/role`, `ChatUserController.updateRole` | Сменить роль персонажа (ADMIN; свою роль менять нельзя). |
-| `chatUserService.updateCharacterSettings(characterId, body)` | `shared/components/district-users-table/district-users-table.ts` | `PUT /api/chat/users/{characterId}/settings`, `ChatUserController.updateCharacterSettings` | Пач-обновление полей персонажа (роль, профессия, статус, монеты, энергия, рейтинг; ADMIN; `null` — не менять). |
+| `chatUserService.updateCharacterSettings(characterId, body)` | `shared/components/district-users-table/district-users-table.ts` | `PUT /api/chat/users/{characterId}/settings`, `ChatUserController.updateCharacterSettings` | Пач-обновление полей персонажа (глобальная и гражданская роли, профессия, монеты, энергия, рейтинг, XP; ADMIN; `null` — не менять). |
 
 ### 1.4. Районы и системные локации
 
@@ -101,11 +102,12 @@
 | `messageService.deleteMessage(messageId)` | `features/chat/chat-area/services/chat-messages.service.ts` (`deleteSingle`) | `DELETE /api/messages/{id}`, `MessageController.deleteMessage` | Удалить одно сообщение (soft delete). |
 | `messageService.deleteMessages(messageIds)` | `features/chat/chat-area/services/chat-messages.service.ts` (`deleteSelected`) | `DELETE /api/messages/batch`, `MessageController.deleteMessages` | Удалить несколько сообщений разом. |
 
-### 1.8. Должности в системных локациях (LocationPost)
+### 1.8. Гражданские роли
 
-| Метод фронта | Где вызывается | Ручка на бэке | Что делает |
-|---|---|---|---|
-| `locationUsersService.getSystemRolesByLocation(locationId)` | `shared/menu/district-info-menu/district-info-menu.ts` | `GET /api/location-users/{locationId}/system-roles`, `LocationUsersController.getSystemRolesByLocation` | Должности системной локации с именем занимающего (меню «о районе»). |
+Гражданская роль хранится в `ChatUser.civicRole`. Доступ к действиям системных
+локаций определяется этой ролью; для пользовательских локаций продолжает
+использоваться `LocationUser.role`. Получение имени мэра описано в таблице
+методов персонажа выше.
 
 ### 1.9. Экономика и гражданские заявки
 
@@ -113,8 +115,7 @@
 |---|---|---|---|
 | `workService.workAsDvornik()` | `features/economy/work-page/work-page.ts` | `POST /api/work/dvornik`, `WorkController.workAsDvornik` | Тап-фарм работы «дворник» (награда монетами/XP, кулдаун). |
 | `applicationService.registerPassport()` | `features/location-feature/city-hall/views/city-services-view/reception-menu/reception-menu.ts` | `POST /api/applications/register-passport`, `ApplicationController.registerPassport` | Подать заявку на паспорт (создаётся PENDING; дубль документа и вторая незакрытая заявка того же типа отклоняются). |
-| `applicationService.registerWorkLicence()` | `features/location-feature/city-hall/views/city-services-view/reception-menu/reception-menu.ts` | `POST /api/applications/register-work-licence`, `ApplicationController.registerWorkLicence` | Подать заявку на рабочую лицензию (PENDING). |
-| `applicationService.approveApplication(id)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/approve`, `ApplicationController.approveApplication` | Модерация: сотрудник мэрии (ADMIN/MODERATOR, иначе 403) одобряет заявку — стратегия выдаёт паспорт/лицензию. |
+| `applicationService.approveApplication(id)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/approve`, `ApplicationController.approveApplication` | Модерация: ADMIN, MODERATOR или мэр одобряет заявку; стратегия выдаёт паспорт. |
 | `applicationService.rejectApplication(id, reason?)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/reject?reason=`, `ApplicationController.rejectApplication` | Модерация: отклонить заявку с причиной (по умолчанию «Отклонено по решению сотрудника мэрии»). |
 | `applicationService.getMyApplications()` | не используется в UI | `GET /api/applications/my`, `ApplicationController.getMyApplications` | Список своих заявок (DTO `ApplicationSummary`). |
 | `applicationService.getAllApplications()` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `GET /api/applications/all`, `ApplicationController.getAllApplications` | Все заявки с именами заявителей (DTO `ApplicationView`); гейта роли нет — отдаётся любому авторизованному. |

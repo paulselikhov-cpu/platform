@@ -34,7 +34,7 @@ com/platform/
         ├── application/        # исполнители заявок (стратегии) + REST мэрии
         ├── domainEvent/        # подписчики на события — доставка (нотификации, WS, аудит)
         ├── gang/               # Gang/GangMember (задел)
-        ├── governorElection/   # ElectionService, ElectionResult + REST выборов
+        ├── mayorElection/      # ElectionService, ElectionResult + REST выборов
         ├── shop/               # каталог, склад, инвентарь, покупка и REST `/api/shops`
         ├── transactionAudit/  # админский журнал изменений баланса района
         └── work/               # WorkService (тап-фарм)
@@ -48,10 +48,10 @@ com/platform/
   `Location` также ссылается на `Wallet` типа `LOCATION_WALLET`.
   `Wallet` хранит `id`, `balance` и `wallet_type`.
   `ChatUser` также несёт: `xpUser`,
-  `xpGang`, `energy` + `energyLastUpdated`, `gameStatus` (по умолчанию HOMELESS),
+  `xpGang`, `energy` + `energyLastUpdated`,
   `profession` (enum, по умолчанию DVORNIK), `civicRole` (enum CivicRole:
-  DEPATY, DIRECTOR, HIRED_WORKER, UNEMPLOYED, POLICEMAN, BUSINESSMAN, CONVICTED),
-  `passportId`, `workLicenceId`, `districtId`.
+  MAYOR, CITIZEN по умолчанию, BUSINESSMAN), `passportId`, `districtId`.
+  Глобальная роль `ChatRole` по умолчанию USER.
 - **Экономика**: все начисления через `CoinService` (`giveCoins`/`takeCoins`/`giveXp`,
   reason-enum `CoinUpdateReason` в ядре аудита) → блокирует и меняет
   `Wallet` персонажа, затем публикует событие `CoinsChangedEvent`/
@@ -67,8 +67,8 @@ com/platform/
   `CoinService` и в одной транзакции обновляет склад, инвентарь и кошелёк;
   после покупки публикует `ItemPurchasedEvent` и `CharacterUpdatedEvent`.
   REST API `/api/shops` доступен владельцу персонажа;
-  покупать могут персонажи своего района, пополнять склад — директор/сотрудник магазина
-  или ADMIN. Каталог и стартовые остатки засеиваются в `data.sql`. Frontend
+  покупать могут персонажи своего района, пополнять склад — персонаж с
+  `civicRole = BUSINESSMAN`. Каталог и стартовые остатки засеиваются в `data.sql`. Frontend
   загружает товары и баланс через `ShopApiService`, обновляет их перед
   подтверждением покупки; покупка проводится backend, корзина остаётся в
   `localStorage`. `GET /api/shops/inventory` возвращает предметы персонажа;
@@ -94,22 +94,22 @@ com/platform/
   `LocationLevel` по тем же порогам, что и у персонажа; отдельная таблица уровня не нужна.
   `LocationResponse` отдаёт XP, уровень, порог следующего уровня и изображение шаблона.
   `LocationResponse` также отдаёт баланс кошелька; таблица локаций администратора
-  показывает его без возможности редактирования.
-  В настройках района ADMIN может просматривать локации и задавать их XP; автоматическое
-  начисление XP локациям пока не реализовано.
+  показывает его с возможностью редактирования баланса и XP для ADMIN.
+  В настройках района ADMIN может просматривать локации и задавать их XP;
+  автоматическое начисление XP локациям пока не реализовано.
 - **Заявки**: ядро процесса — `chat.engines.application` (`Application`,
   `ApplicationType`, `ApplicationStatus`, порт `ApplicationHandler`, решение
   `ApplicationDecision`, реестр `ApplicationHandlerRegistry`, команды
   `ApplicationService`, чтения `ApplicationQueryService`, DTO `ApplicationSummary`);
-  исполнители — `chat.features.application` (стратегии `RegisterPassport`,
-  `RegisterWorkLicence` выдают документ через `ChatUserService`).
-  Решение принимает сотрудник мэрии (модерация), не автоодобрение.
+  исполнители — `chat.features.application` (стратегия `RegisterPassport`
+  выдаёт паспорт через `ChatUserService`). Решение по заявке принимает мэр,
+  ADMIN или MODERATOR.
   При resolve публикуются `ApplicationResolvedEvent` (ядро) и
   `CharacterUpdatedEvent` (стратегия, через решение) — см.
   architecture/application/application-module-layers.md.
-- **Выборы**: `ElectionFacade` → `PollService` → по истечении `endsAt`
+- **Выборы**: `ElectionService` → `PollService` → по истечении `endsAt`
   `PollCloseCheckHandler` (через SchedulerGateway) → `PollResultDispatcher` →
-  `ElectionResultHandlerAdapter` назначает GOVERNOR (member с systemRole = GOVERNOR + MODERATOR) в мэрии.
+  `ElectionResult` назначает победителя мэром через `ChatUser.civicRole = MAYOR`.
   Настройки выборов — в `district_settings` (DistrictSettings).
 - **Комнатные фичи**: `RoomFeatureStore` и `resolveRoomFeature`
   поддерживают локальные вкладки для конкретного `room.code`. Для

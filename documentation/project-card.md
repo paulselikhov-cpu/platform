@@ -41,11 +41,11 @@
 | Stomp/Chat сервисы | [`architecture/websocket/stomp-and-chat-service.md`](architecture/websocket/stomp-and-chat-service.md) |
 | Отказ WS-CONNECT по аутентификации (401 в STOMP-ERROR) | [`architecture/websocket/ws-connect-auth-failure.md`](architecture/websocket/ws-connect-auth-failure.md) |
 | Целевой масштаб 100k+ и Redis; этапы R1–R5 | [`architecture/realtime/scale-targets-and-redis.md`](architecture/realtime/scale-targets-and-redis.md) |
-| Районы и системные локации, LocationPost | [`architecture/world/districts-and-public-locations.md`](architecture/world/districts-and-public-locations.md) |
+| Районы, системные локации и civicRole | [`architecture/world/districts-and-public-locations.md`](architecture/world/districts-and-public-locations.md) |
 | Реактивное обновление персонажа (character-updated push) | [`architecture/reactive-character-updates.md`](architecture/reactive-character-updates.md) |
 | Модуль заявок: ядро процесса и исполнители | [`architecture/application/application-module-layers.md`](architecture/application/application-module-layers.md) |
 | Границы модулей: двухплоскостная проверка (байткод Modulith + исходники) | [`architecture/modules/module-boundaries.md`](architecture/modules/module-boundaries.md) |
-| архитектура election-сценария | [`scenarios/2. the-first-election.md`](scenarios/2.%20the-first-election.md) (таблицы Layers 1–4) |
+| Выборы мэра: условия, API и обработка результата | [`scenarios/2. the-first-election.md`](scenarios/2.%20the-first-election.md) |
 | Мобильный shell: раскладки, навигация в URL, один список пунктов, `⋮`, touch-жесты | [`architecture/ui/mobile-shell.md`](architecture/ui/mobile-shell.md) |
 | Темизация UI: 4 темы, скин через design tokens | [`architecture/ui/theming.md`](architecture/ui/theming.md) |
 
@@ -53,6 +53,6 @@
 
 | Сценарий | Статус |
 |----------|--------|
-| №1–№3.1 | Реализованы; после входа/регистрации пользователь сразу попадает к выбору района |
+| №1, №1.1 и №2 | Реализованы; после входа/регистрации пользователь сразу попадает к выбору района |
 | №3.2 Меню работ | Черновик |
 | №4 Продуктовый магазин | Каталог, покупки, использование еды и админская таблица транзакций реализованы; URL вкладок комнаты и общая корзина ещё не реализованы |

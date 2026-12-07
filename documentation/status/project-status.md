@@ -6,8 +6,7 @@
 ### Реализованные сценарии
 - №1 Первый вход в дефолтный район ✅
 - №1.1 Создание персонажа ✅
-- №2 Первые выборы ✅ (backend + frontend, event-driven)
-- №3.1 Заявка на рабочую лицензию ✅ (`RegisterWorkLicence` handler)
+- №2 Выборы мэра ✅ (backend + frontend, event-driven)
 - №3.2 Меню работ — черновик, не реализован
 - №4 Продуктовый магазин 🟡 Реализованы каталог, покупки, использование еды и админская таблица транзакций; URL вкладок комнаты и общая корзина ещё не реализованы
 
@@ -15,7 +14,8 @@
 
 | Задача | Статус |
 |--------|--------|
-| Реформа модели локаций (LocationUser, упразднение LocationPost, авто-членство удалено) | ✅ Реализовано (см. architecture/location/location-members-reform-plan.md) |
+| Реформа модели локаций (LocationUser, без авто-членства; civicRole для системных локаций) | ✅ Реализовано (см. architecture/world/districts-and-public-locations.md) |
+| Упрощение игровых ролей: MAYOR/CITIZEN/BUSINESSMAN; системные полномочия определяются civicRole | ✅ Реализовано |
 | Карточка локации с XP/уровнем и админское управление XP всех локаций района | ✅ Реализовано |
 | Общая сущность кошелька для игровых персонажей и локаций | ✅ Реализовано |
 | Отображение и администрирование баланса локации в карточке и таблице района | ✅ Реализовано |
@@ -30,7 +30,7 @@
 | Задача | Статус |
 |--------|--------|
 | IDOR: `characterId`/`userId` из query-параметров проверяются на владельца (`ChatUserService.assertCharacterOwnedBy` / `assertAccountIsSelfOrAdmin`), закрытие выборов — только ADMIN | ✅ Реализовано |
-| Границы слоёв chat: устранён цикл `engines.poll ↔ features.governorElection` (константа → `PollCheckType`), `ModuleBoundaryTest` без исключающих фильтров + тесты на исходниках | ✅ Реализовано (см. `architecture/modules/module-boundaries.md`) |
+| Границы слоёв chat: устранён цикл `engines.poll ↔ features.mayorElection` (константа → `PollCheckType`), `ModuleBoundaryTest` без исключающих фильтров + тесты на исходниках | ✅ Реализовано (см. `architecture/modules/module-boundaries.md`) |
 | JWT-секрет и логирование: `jwt.secret` из `${JWT_SECRET}`, в лог не попадает кусок токена | ✅ Реализовано |
 
 ### Мобильная сборка

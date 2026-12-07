@@ -43,24 +43,21 @@
 
 `LocationLevel` использует те же пороги, что и `PersonLevel`: 0, 200, 600, 1500 и 3500 XP. Уровень не хранится отдельно. В текущей реализации XP редактируется администратором района; автоматическое начисление XP локации не реализовано. При максимальном уровне порог прогресс-бара равен порогу текущего уровня, чтобы полоса оставалась заполненной.
 
-#### 3. LocationUser (Членство в локации + должность)
+#### 3. LocationUser (Членство в локации)
 - **Назначение**: Универсальная таблица-мост `ChatUser` ↔ `Location` для обеих категорий локаций (таблица `location_users`)
 - **Поля**:
   - `id` — уникальный идентификатор
   - `location` — локация (системная или пользовательская)
   - `character` — персонаж-участник
-  - `role` — локальная роль в этой локации: `OWNER`, `MODERATOR`, `MEMBER`
+  - `role` — локальная роль в пользовательской локации: `OWNER`, `MODERATOR`, `MEMBER`; для системной локации всегда `null`
   - `isRegistered` — «прописан» (true у владельца и назначенного модератора)
-  - `systemRole` — должность в системной локации (`SystemRoleType`), null = обычный участник
-  - `appointedAt` — когда назначен на должность
   - `joinedAt` — когда вступил в локацию
 - **Ограничения**:
-  - `UNIQUE (location_id, character_id)` — один персонаж = одна запись = максимум одна должность в локации
+  - `UNIQUE (location_id, character_id)` — не более одной записи персонажа в локации
 - Для **пользовательских** локаций: запись создаётся при создании локации (`OWNER`)
   или при вступлении по invite-коду (`MEMBER`)
-- Для **системных** локаций: запись создаётся только при назначении на должность — авто-членства нет
-  (см. «Членство и должности в системных локациях»)
-- Должность хранится полем `location_users.system_role`
+- Для **системных** локаций `LocationUser.role` очищается до `null`; полномочия
+  игровых ролей хранятся на персонаже в `ChatUser.civicRole`.
 
 ### Типы локаций (LocationType)
 
@@ -80,38 +77,20 @@ Enum `LocationType` (`enums/LocationType.java`, зеркало
 `LocationService.createLocation` ставит `DEFAULT` всем новым пользовательским
 локациям.
 
-### Должности системных локаций (SystemRoleType)
+### Гражданские роли и доступ к системным локациям
 
-Хранятся в `location_users.system_role`; допустимые для типа локации должности —
-карта `ALLOWED_ROLES` в `LocationUsersService`.
+`ChatUser.civicRole` хранит гражданскую роль персонажа района:
 
-| Должность | Локация | Слотов | Описание |
-|-----------|---------|--------|----------|
-| GOVERNOR | CITY_HALL | 1 | Глава администрации района (назначается/избирается) |
-| MAYOR | CITY_HALL | 1 | Мэр (назначается) |
-| DEPUTY | CITY_HALL | N | Депутат (назначается) |
-| POLICE_OFFICER | POLICE_STATION | N | Полицейский (фиксированное число слотов на район) |
-| BANK_DIRECTOR | BANK | 1 | Директор банка |
-| BANK_EMPLOYEE | BANK | N | Сотрудник банка |
-| GENERAL_MARKET_DIRECTOR | GENERAL_MARKET | 1 | Директор магазина (локальная роль MODERATOR) |
-| GENERAL_MARKET_EMPLOYEE | GENERAL_MARKET | N | Сотрудник магазина |
-| REAL_ESTATE_DIRECTOR | REAL_ESTATE_MARKET | 1 | Владелец рынка недвижимости |
+| Значение | Назначение |
+|---|---|
+| `CITIZEN` | Значение по умолчанию |
+| `MAYOR` | Мэр района; определяется выборами или назначается администратором |
+| `BUSINESSMAN` | Предприниматель; используется для доступа к функциям системного магазина |
 
-### Членство и должности в системных локациях
-
-После реформы модели («LocationUser», упразднение `LocationPost`) авто-членства больше нет:
-
-- Персонаж **не** получает записей `location_users` в системных локациях района при входе/создании.
-- Member системной локации = держатель должности (`system_role` не null). Запись появляется
-  только при назначении на должность (`appointSystemRole`) — в т.ч. при победе на выборах губернатора.
-- Писать в системную локацию и видеть сообщения вживую можно и без членства
-  (право отправки не требует membership).
-
-Это обеспечивает:
-- Unread-рассылка в системной локации уходит только штату (держателям должностей).
-- Presence показывает физическое присутствие по `CharacterPresence`, а не по members.
-- Системная локация попадает в «мои локации» только если персонаж в ней что-то занимает.
-- Единая модель прав (`LocationUser.role`) + отдельное поле должности (`LocationUser.systemRole`).
+У персонажа одна гражданская роль. Проверки доступа к действиям системных
+локаций используют `civicRole`; глобальный `ChatRole` остаётся отдельной
+ролью платформы. Для пользовательских локаций права по-прежнему определяются
+`LocationUser.role`. Отдельного хранилища и enum системных должностей нет.
 
 ## База данных
 
@@ -152,10 +131,8 @@ CREATE TABLE location_users (
     id BIGSERIAL PRIMARY KEY,
     location_id BIGINT NOT NULL REFERENCES locations(id),
     character_id BIGINT NOT NULL REFERENCES chat_users(id),
-    role VARCHAR(20) NOT NULL DEFAULT 'MEMBER',   -- OWNER / MODERATOR / MEMBER
+    role VARCHAR(20),                             -- OWNER / MODERATOR / MEMBER; null для SYSTEM
     is_registered BOOLEAN NOT NULL DEFAULT FALSE,
-    system_role VARCHAR(50),                      -- должность системы; null = обычный member
-    appointed_at TIMESTAMP,                       -- когда назначен на должность
     joined_at TIMESTAMP,
     UNIQUE (location_id, character_id)
 );
@@ -169,10 +146,10 @@ CREATE TABLE location_users (
 - Базовые комнаты для каждой системной локации
 
 Особенности:
-- Площадь Ленина содержит 2 комнаты: "Площадь" и "Тёплые трубы" (для бомжей)
+- Площадь Ленина содержит 2 комнаты: "Площадь" и "Тёплые трубы" (для временного ночлега)
 - Все остальные системные локации содержат по 1 базовой комнате
-- Записи `location_users` в системных локациях создаются **только при назначении** на должность —
-  авто-членства для всех жителей района больше нет (упразднено вместе с `autoJoinSystemLocations`).
+- У системных локаций нет локальных ролей участников; доступ к их функциям
+  определяется гражданской ролью персонажа.
 
 ## Backend API
 
@@ -206,52 +183,22 @@ CREATE TABLE location_users (
 #### PUT /api/locations/district/{districtId}/{locationId}/xp
 Установить неотрицательный `xpLocation` локации района. Доступно только `ADMIN`; сервис проверяет принадлежность локации указанному району. `xp_location` уже является полем модели и столбцом таблицы, поэтому отдельная миграция для этого изменения не нужна.
 
-#### POST /api/location-users/appoint-system-role?locationId&characterId&systemRole
-Назначить персонажа на должность в системной локации (ADMIN платформы или глава локации; назначаемый — житель того же района).
-
-#### DELETE /api/location-users/remove-system-role?locationUserId
-Снять персонажа с должности.
-
-#### GET /api/location-users/{locationId}/system-roles
-Должности системной локации с именами занимающих (для UI мэрии/банка и т.п.).
+#### GET /api/chat/users/district/{districtId}/mayor
+Получить имя и идентификатор мэра района; если мэр не назначен, возвращается `204 No Content`.
 
 ## Структура кода
 
 ```
-babich-app/src/main/java/com/platform/chat/
-├── entity/
-│   ├── District.java              # Entity района
-│   ├── Location.java              # Единая entity (type/xpLocation/gangId)
-│   ├── LocationUser.java          # Членство в любой локации + systemRole/appointedAt
-│   ├── Gang.java                  # Минимальная заготовка группировки (без FK)
-│   ├── Room.java                  # Комната (location_id, без public_location_id)
-│   └── ChatUser.java              # Персонаж (district_id)
-├── enums/
-│   ├── LocationType.java          # SYSTEM / DEFAULT / BUSINESS
-│   ├── SystemRoleType.java        # GOVERNOR, POLICE_OFFICER и т.д.
-│   └── LocationUserRole.java      # OWNER / MODERATOR / MEMBER
-├── repository/
-│   ├── district/
-│   │   └── DistrictRepository.java
-│   └── location/
-│       ├── LocationRepository.java
-│       └── LocationUserRepository.java
-├── service/
-│   ├── district/
-│   │   └── DistrictService.java
-│   └── location/
-│       ├── LocationService.java
-│       └── LocationUsersService.java
-├── controller/
-│   ├── district/
-│   │   └── DistrictController.java
-│   └── location/
-│       ├── LocationController.java
-│       └── LocationUsersController.java
-└── dto/response/
-    ├── DistrictResponse.java
-    ├── LocationResponse.java
-    └── ...
+com/platform/chat/
+├── domain/chatUser/
+│   ├── entity/ChatUser.java
+│   └── enums/CivicRole.java       # MAYOR / CITIZEN / BUSINESSMAN
+├── domain/location/
+│   ├── entity/LocationUser.java   # Членство; локальная роль для пользовательских локаций
+│   └── enums/                     # LocationType, LocationUserRole
+├── domain/district/               # Район и его настройки
+├── engines/poll/                  # Универсальное ядро голосований
+└── features/mayorElection/        # Выборы мэра
 ```
 
 ## Примечания
@@ -260,17 +207,7 @@ babich-app/src/main/java/com/platform/chat/
 - Системные локации нельзя удалить или изменить пользователям
 - Каждый район имеет фиксированный набор из 8 типов локаций
 - Приватные локации (жильё) также относятся к району через поле `district_id`
-- Записи `location_users` в системных локациях появляются только при назначении на должность (`appointSystemRole`) — авто-членства и ручного вступления нет
-- Должность хранится в поле `location_users.system_role` (упразднена таблица `location_posts`)
-
-## Назначение на должность (LocationUsersService.appointSystemRole) — «как реализовано»
-
-- **Доступ**: `POST /api/location-users/appoint-system-role?locationId&characterId&systemRole` — ADMIN платформы
-  (`ChatRole.ADMIN`) или глава локации (GOVERNOR для мэрии, BANK_DIRECTOR для банка и т.д. — карта `HEAD_ROLES`).
-- **Назначаемый** должен быть жителем того же района.
-- **Локация** должна быть системной; роль — допустимой для её типа (карта `ALLOWED_ROLES`).
-- **Авто-права**: при назначении головы локации member автоматически получает `role = MODERATOR`.
-- **Идемпотентность**: если персонаж уже занимает эту же должность — тихий успех; если должность занята другим — `400` «Должность уже занята».
-- **Уникальность** обеспечивает `unique(location_id, character_id)` — один персонаж = одна запись = максимум одна должность в локации.
-- **Глобальный обработчик ошибок** `controller/GlobalExceptionHandler` (`@RestControllerAdvice`): необработанные `RuntimeException` с текстом → `400 {..., message}`, без текста (NPE и т.п.) → `500`; `DataIntegrityViolationException` → `409`; некорректный enum/число в `@RequestParam` → `400`. Локальные `@ExceptionHandler` (Work/Election) имеют приоритет.
-- **Известное ограничение** (перенесено с `LocationPost`): в `SystemRoleType` DEPUTY/POLICE_OFFICER/BANK_EMPLOYEE помечены «N слотов», но `unique(location_id, character_id)` и логика `== null` допускают пока один слот на персонажа. Если нужны N-слотовые должности — расширить проверку в `LocationUsersService`.
+- Гражданская роль принадлежит `ChatUser`, а не `LocationUser`; в пределах района
+  может быть назначен не более чем один мэр.
+- В `location_users` поле `role` nullable, потому что entity принудительно
+  обнуляет его при сохранении членства в системной локации.

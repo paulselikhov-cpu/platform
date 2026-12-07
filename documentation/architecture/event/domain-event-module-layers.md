@@ -18,7 +18,7 @@
 Почему так, а не «события в фич-слайсе подписчиков»:
 
 - события-факты публикуют **ядра процессов** (`engines.application`, `engines.poll`)
-  и движки/фичи (`engines.economy`, `features.governorElection`). Если бы события
+  и движки/фичи (`engines.economy`, `features.mayorElection`). Если бы события
   лежали в фиче, каждый
   публикатор тянул бы фич-слайс — направленный цикл «ядро ↔ исполнители»,
   ровно тот дефект, что был с `ApplicationType` в модуле заявок
@@ -40,7 +40,7 @@
 | `events/ApplicationResolvedEvent` | ядро | заявка решена (APPROVED/REJECTED) |
 | `events/CharacterUpdatedEvent` | ядро | персонаж изменился |
 | `events/CoinsChangedEvent`, `events/XpChangedEvent` | ядро | баланс монет / XP изменился |
-| `events/ElectionStartedEvent`, `events/ElectionClosedEvent` | ядро | выборы губернатора начались / закрылись |
+| `events/ElectionStartedEvent`, `events/ElectionClosedEvent` | ядро | выборы мэра начались / закрылись |
 | `events/PollClosedEvent` | ядро | любое голосование закрылось |
 | `events/ItemPurchasedEvent` | ядро | персонаж совершил покупку в системном магазине |
 | `service/DomainEventPublisher` | ядро | единственная точка публикации (обёртка над Spring `ApplicationEventPublisher`) |
@@ -63,7 +63,7 @@
 | `ApplicationResolvedEvent` | `ApplicationService` (ядро заявок) | после `save` решения по заявке |
 | `CharacterUpdatedEvent` | ядро заявок — циклом `decision.events()` | факт отдаёт стратегия в `ApplicationDecision`, ядро только публикует (типов не знает) |
 | `CoinsChangedEvent`, `XpChangedEvent` | `CoinService` (`modules.coin`) | `giveCoins` / `takeCoins` / `giveXp` |
-| `ElectionStartedEvent`, `ElectionClosedEvent` | `ElectionService` (`modules.governorElection`) | инициация / закрытие выборов |
+| `ElectionStartedEvent`, `ElectionClosedEvent` | `ElectionService` (`features.mayorElection`) | инициация / закрытие выборов |
 | `PollClosedEvent` | `PollResultDispatcher` (ядро голосований) | после обработки результата любого голосования |
 | `ItemPurchasedEvent` | `ShopService` (фича магазина) | после успешного списания монет и обновления склада, инвентаря и кошелька |
 

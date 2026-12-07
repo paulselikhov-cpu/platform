@@ -10,7 +10,7 @@
 |---|---|---|
 | `domain.*` (онтология мира: chatUser, location, room, district) | другие пакеты `domain.*`, узкие интерфейсы `auth` (`auth::userRepository`) | `engines`, `features` |
 | `engines.*` (движки: chatRoom, poll, economy, notification, application, webSocket, scheduledCheck, domainEvent, transactionLog) | `domain.*`, узкие интерфейсы `auth` (`auth::JwtService`) | `features` |
-| `features.*` (прикладные фичи: work, governorElection, application, gang, domainEvent) | `domain.*`, `engines.*`, узкие интерфейсы `auth` | — |
+| `features.*` (прикладные фичи: work, mayorElection, application, gang, domainEvent) | `domain.*`, `engines.*`, узкие интерфейсы `auth` | — |
 
 `com.platform.auth` — отдельный модуль `type = CLOSED` (для него `allowedDependencies`
 управляет, куда модуль может обращаться сам; наружу он отдаёт только классы,
@@ -45,16 +45,16 @@
 зависимости не остаётся, и Modulith её не видит. Проверка текста ловит и такие
 ссылки, поэтому обязательна наравне с байткодной.
 
-## 4. Устранённый цикл `engines.poll ↔ features.governorElection`
+## 4. Устранённый цикл `engines.poll ↔ features.mayorElection`
 
-- было: `PollService` (engines) импортировал `features.governorElection.ElectionClose`
+- было: `PollService` (engines) импортировал `features.mayorElection.ElectionClose`
   только ради константы `CHECK_TYPE` — направленный цикл, невидимый для Modulith
   именно из-за инлайна константы;
 - стало: константа `POLL_CLOSE` живёт в `engines.poll.PollCheckType`
   (`PollCheckType.POLL_CLOSE`), `PollService` использует её при планировании чека
   закрытия голосования;
-- `ElectionClose.CHECK_TYPE` — алиас, ссылающийся на `PollCheckType.POLL_CLOSE`
-  (обратная совместимость для существующих чеков), импорт `features` из `engines` удалён.
+- `ElectionClose` использует `PollCheckType.POLL_CLOSE`; импорт `features` из
+  `engines` удалён.
 
 ## 5. Что покрывает `ModuleBoundaryTest`
 
