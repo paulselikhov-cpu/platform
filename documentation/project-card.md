@@ -46,6 +46,9 @@
 | Модуль заявок: ядро процесса и исполнители | [`architecture/application/application-module-layers.md`](architecture/application/application-module-layers.md) |
 | Границы модулей: двухплоскостная проверка (байткод Modulith + исходники) | [`architecture/modules/module-boundaries.md`](architecture/modules/module-boundaries.md) |
 | Выборы мэра: условия, API и обработка результата | [`scenarios/2. the-first-election.md`](scenarios/2.%20the-first-election.md) |
+| Двигатель района: 24-часовая активность, ежедневные действия и новости | [`scenarios/5. mayor district engine.md`](scenarios/5.%20mayor%20district%20engine.md) |
+| Покупка магазина и склада мэром, налоги и выдача хлеба | [`scenarios/6. district expansion.md`](scenarios/6.%20district%20expansion.md) |
+| Архитектура прогрессии района, активности, новостей и экономики инфраструктуры | [`architecture/world/mayor-district-engine.md`](architecture/world/mayor-district-engine.md) |
 | Мобильный shell: раскладки, навигация в URL, один список пунктов, `⋮`, touch-жесты | [`architecture/ui/mobile-shell.md`](architecture/ui/mobile-shell.md) |
 | Темизация UI: 4 темы, скин через design tokens | [`architecture/ui/theming.md`](architecture/ui/theming.md) |
 
@@ -54,5 +57,7 @@
 | Сценарий | Статус |
 |----------|--------|
 | №1, №1.1 и №2 | Реализованы; после входа/регистрации пользователь сразу попадает к выбору района |
+| №5 Двигатель развития района | Три шаблона уровней, задачи по заявкам, платное повышение, 24-часовая шкала активности, ежедневные действия и новости района |
+| №6 Расширение района мэром | Открытие магазина и склада через `Location.isOpen`, владелец/директор через `Location.owner`, пополнение со склада, магазинный налог и выдача хлеба; другие системные локации пока без правил открытия |
 | №3.2 Меню работ | Черновик |
 | №4 Продуктовый магазин | Каталог, покупки, использование еды и админская таблица транзакций реализованы; URL вкладок комнаты и общая корзина ещё не реализованы |

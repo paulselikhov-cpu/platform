@@ -10,7 +10,7 @@
 |---|---|---|
 | `domain.*` (онтология мира: chatUser, location, room, district) | другие пакеты `domain.*`, узкие интерфейсы `auth` (`auth::userRepository`) | `engines`, `features` |
 | `engines.*` (движки: chatRoom, poll, economy, notification, application, webSocket, scheduledCheck, domainEvent, transactionLog) | `domain.*`, узкие интерфейсы `auth` (`auth::JwtService`) | `features` |
-| `features.*` (прикладные фичи: work, mayorElection, application, gang, domainEvent) | `domain.*`, `engines.*`, узкие интерфейсы `auth` | — |
+| `features.*` (прикладные фичи: work, mayorElection, mayorEngine, application, districtNews, gang, domainEvent, shop, transactionAudit) | `domain.*`, `engines.*`, узкие интерфейсы `auth`; явно разрешённые named interfaces других features | — |
 
 `com.platform.auth` — отдельный модуль `type = CLOSED` (для него `allowedDependencies`
 управляет, куда модуль может обращаться сам; наружу он отдаёт только классы,
@@ -19,6 +19,10 @@
 Направленная зависимость объявляется в `package-info.java` целевого модуля, например
 `engines.poll` → `{"chat.domain.chatUser", "chat.domain.district", "chat.domain.location",
 "chat.engines.scheduledCheck", "chat.engines.domainEvent"}`.
+
+`features.mayorEngine` использует опубликованные интерфейсы
+`features.districtNews::dto` и `features.districtNews::service` для атомарной
+публикации новости с ежедневной наградой; обратной зависимости нет.
 
 ## 2. Первая плоскость: байткод (Spring Modulith)
 
