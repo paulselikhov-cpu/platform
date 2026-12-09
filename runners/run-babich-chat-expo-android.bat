@@ -1,0 +1,85 @@
+@echo off
+chcp 65001 >nul
+setlocal
+
+set "PROJECT_ROOT=%~dp0"
+set "APP_DIR=%PROJECT_ROOT%babich-frontend"
+
+echo ==========================================
+echo BabichChat Expo Android: build and install
+echo ==========================================
+echo.
+
+if not exist "%APP_DIR%\package.json" (
+    echo ERROR: babich-frontend was not found at "%APP_DIR%".
+    goto failed
+)
+
+where node >nul 2>&1
+if errorlevel 1 (
+    echo ERROR: Node.js was not found in PATH.
+    echo Activate Node.js 22 manually, then run this script again.
+    goto failed
+)
+
+for /f "delims=" %%V in ('node --version 2^>nul') do set "NODE_VERSION=%%V"
+if not defined NODE_VERSION (
+    echo ERROR: Could not read the Node.js version.
+    goto failed
+)
+
+echo Using Node.js %NODE_VERSION%.
+echo %NODE_VERSION% | findstr /r /c:"^v22\." >nul
+if errorlevel 1 (
+    echo ERROR: This workspace is configured for Node.js 22.
+    echo Activate Node.js 22 manually, then run this script again.
+    goto failed
+)
+
+if not defined ANDROID_HOME set "ANDROID_HOME=%ANDROID_SDK_ROOT%"
+if not exist "%ANDROID_HOME%\platform-tools\adb.exe" set "ANDROID_HOME="
+if not defined ANDROID_HOME if defined ANDROID_SDK_ROOT if exist "%ANDROID_SDK_ROOT%\platform-tools\adb.exe" set "ANDROID_HOME=%ANDROID_SDK_ROOT%"
+if not defined ANDROID_HOME if defined LOCALAPPDATA if exist "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"
+if not defined ANDROID_HOME (
+    echo ERROR: Android SDK was not found.
+    echo Set ANDROID_HOME or ANDROID_SDK_ROOT, or install it under %%LOCALAPPDATA%%\Android\Sdk.
+    goto failed
+)
+set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
+echo Using Android SDK at %ANDROID_HOME%.
+
+cd /d "%APP_DIR%"
+if errorlevel 1 (
+    echo ERROR: Could not enter "%APP_DIR%".
+    goto failed
+)
+
+if not exist "node_modules" (
+    echo Installing Expo dependencies...
+    call npm.cmd ci
+    if errorlevel 1 (
+        echo ERROR: Dependency installation failed.
+        goto failed
+    )
+)
+
+echo Building and installing the Android development app...
+call npm.cmd run android
+if errorlevel 1 (
+    echo ERROR: Expo Android build or installation failed.
+    echo Check that Android SDK, Java, and a device or emulator are available.
+    goto failed
+)
+
+echo.
+echo ==========================================
+echo Android development build completed.
+echo ==========================================
+pause
+exit /b 0
+
+:failed
+echo.
+echo Android preparation did not complete.
+pause
+exit /b 1

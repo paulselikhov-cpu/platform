@@ -1,4 +1,5 @@
 # Ignore nested repository
 /babich-app
 /platform-ui
+/babich-frontend
 /static
