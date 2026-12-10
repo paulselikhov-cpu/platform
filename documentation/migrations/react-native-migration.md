@@ -14,6 +14,8 @@
 WebSocket) + frontend `platform-ui` (Angular, `projects/babich-chat-ui`), мобильная
 версия — Capacitor-обёртка над вебом.
 
+D:\babich\babich-frontend - пустой проект на react-native и expo (src вырезано, но изначально проект билдился и тестировался на android)
+
 **Цель:** одна кодовая база на React Native + Expo для **iOS, Android и веба**,
 которая со временем полностью заменит Angular. Angular-веб работает, пока новая
 версия не догонит его по функциям.
@@ -129,12 +131,12 @@ WebSocket) + frontend `platform-ui` (Angular, `projects/babich-chat-ui`), моб
 
 ### 4.1 Расположение
 
-Новое приложение — папка `mobile-app/` рядом с `platform-ui/` и `babich-app/`.
+приложение — папка `babich-frontend/` рядом с `platform-ui/` и `babich-app/`.
 
-### 4.2 Слои и модули
+### 4.2 Слои и модули (Примерная схема, можешь сделать и лучше по своему усмотрению)
 
 ```
-mobile-app/
+babich-frontend/
 ├── app/                         # ТОЛЬКО маршруты Expo Router (тонкие файлы, 10–40 строк)
 ├── src/
 │   ├── app/                     # провайдеры, bootstrap, глобальные guard'ы
