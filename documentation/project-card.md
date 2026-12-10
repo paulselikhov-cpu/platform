@@ -22,12 +22,14 @@ PostgreSQL + Redis. Целевой продукт — только BabichChat н
 | **Системная модель (карта кода)** | [`system-model/mvp-ai-brief.md`](system-model/mvp-ai-brief.md) | AI | Что реально есть в коде: модули, сущности, где искать |
 | **Шпаргалка фронт↔бэк** | [`architecture/front-back-communication.md`](architecture/front-back-communication.md) | AI | Все REST-ручки и WS-топики |
 | **Команды** | [`commands.md`](commands.md) | AI (актуализирует) | Сборка/запуск backend, frontend, Docker |
-| **React Native + Expo** | [`../babich-frontend/README.md`](../babich-frontend/README.md) | AI | Новый отдельный клиент BabichChat для iOS/Android/Web; миграция начата |
+| **Этап 1 Expo** | [План мобильной навигации по локациям](migrations/stage-1.md) | Гибрид | Офлайн-демо каталога, локации и комнаты |
+| **React Native + Expo** | [`../babich-frontend/MIGRATION_STATUS.md`](../babich-frontend/MIGRATION_STATUS.md) | AI | Реализация и приёмка этапов миграции клиента BabichChat |
 
 ## Архитектурные заметки (AI, "как реализовано")
 
 | Тема | Файл |
 |------|------|
+| Фундамент Expo-клиента, сессия, HTTP/STOMP и настройки | [`architecture/frontend/expo-foundation.md`](architecture/frontend/expo-foundation.md) |
 | Общие кошельки персонажей и локаций: владельцы, типы и блокировки баланса | [`architecture/economy/wallet-model.md`](architecture/economy/wallet-model.md) |
 | Event-driven архитектура (концепция и паттерны) | [`architecture/event/babichchat-event-architecture.md`](architecture/event/babichchat-event-architecture.md) |
 | Как пользоваться event-архитектурой (инструкция) | [`architecture/event/how-to-use-event-architecture.md`](architecture/event/how-to-use-event-architecture.md) — ментальная модель, рецепт нового сценария, DoD |

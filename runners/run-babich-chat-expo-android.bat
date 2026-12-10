@@ -2,8 +2,8 @@
 chcp 65001 >nul
 setlocal
 
-set "PROJECT_ROOT=%~dp0"
-set "APP_DIR=%PROJECT_ROOT%babich-frontend"
+for %%I in ("%~dp0..") do set "PROJECT_ROOT=%%~fI"
+set "APP_DIR=%PROJECT_ROOT%\babich-frontend"
 
 echo ==========================================
 echo BabichChat Expo Android: build and install
@@ -46,6 +46,7 @@ if not defined ANDROID_HOME (
     goto failed
 )
 set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
+set "ADB=%ANDROID_HOME%\platform-tools\adb.exe"
 echo Using Android SDK at %ANDROID_HOME%.
 
 cd /d "%APP_DIR%"
@@ -63,11 +64,20 @@ if not exist "node_modules" (
     )
 )
 
-echo Building and installing the Android development app...
-call npm.cmd run android
+echo Android devices currently visible to ADB:
+"%ADB%" devices -l
+if errorlevel 1 (
+    echo ERROR: ADB could not list Android devices.
+    goto failed
+)
+
+echo Select the device or emulator for this development build.
+call npm.cmd run android -- --device
 if errorlevel 1 (
     echo ERROR: Expo Android build or installation failed.
-    echo Check that Android SDK, Java, and a device or emulator are available.
+    echo Android devices currently visible to ADB:
+    "%ADB%" devices -l
+    echo If the selected device disappeared, reconnect it or reopen the emulator before retrying.
     goto failed
 )
 
