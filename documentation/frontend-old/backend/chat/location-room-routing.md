@@ -98,7 +98,7 @@ F5 через localStorage (`babich_last_location_id`, `babich_last_rooms`). Э�
 Район для поиска берётся из персонажа (`character.getDistrictId()`), а не из
 параметров запроса: код уникален в пределах района, поэтому адресовать локацию
 чужого района через URL структурно невозможно. Подробнее —
-`architecture/chat/location-code-addressing.md`.
+`backend/chat/location-code-addressing.md`.
 
 STOMP-подписки на комнаты, presence, уведомления и unread авторизуются на
 входящем `SUBSCRIBE`. Разрешены только конкретные destination; wildcard- и

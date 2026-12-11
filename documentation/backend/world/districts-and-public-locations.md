@@ -79,7 +79,7 @@ Enum `LocationType` (`enums/LocationType.java`, зеркало
 Конкретный вид системной локации задаётся полем `Location.code`, а не типом —
 коды из `SystemLocationCode` (`CITY_HALL`, `LENIN_SQUARE`, `POLICE_STATION`,
 `PRISON`, `BANK`, `WAREHOUSE`, `GENERAL_MARKET`, `REAL_ESTATE_MARKET`).
-Подробнее — `architecture/chat/location-code-addressing.md`.
+Подробнее — `backend/chat/location-code-addressing.md`.
 
 `LocationService.createLocation` ставит `DEFAULT` всем новым пользовательским
 локациям.

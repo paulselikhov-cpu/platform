@@ -1,9 +1,9 @@
 # Доменные события: ядро шины и подписчики
 
 > Факты о текущей реализации (после рефакторинга модуля `domainEvent`).
-> Инструкция «как пользоваться» — [`how-to-use-event-architecture.md`](how-to-use-event-architecture.md),
-> зачем это всё — [`babichchat-event-architecture.md`](babichchat-event-architecture.md),
-> карта кода — `system-model/mvp-ai-brief.md`.
+> Инструкция «как пользоваться» — [`how-to-use-event.md`](how-to-use-event.md),
+> зачем это всё — [`babichchat-event.md`](babichchat-event.md),
+> карта кода — [`status/mvp-ai-brief.md`](../../status/mvp-ai-brief.md).
 
 ## 1. Два слайса вместо одного «перемкнутого»
 
@@ -22,7 +22,7 @@
   лежали в фиче, каждый
   публикатор тянул бы фич-слайс — направленный цикл «ядро ↔ исполнители»,
   ровно тот дефект, что был с `ApplicationType` в модуле заявок
-  (`architecture/application/application-module-layers.md`, § 1);
+  (`backend/application/application-module-layers.md`, § 1);
 - до рефакторинга цикл между слайсами существовал физически: ядро объявляло
   `allowedDependencies = {"chat.features.domainEvent"}` (реестр `@JsonSubTypes`
   перечислял классы из фич-пакета), а фич-слайс объявлял зависимость на ядро;
@@ -92,7 +92,7 @@
 (он лежит вне дерева `com.platform.chat.*`). Тест границ `ModuleBoundaryTest`
 проверяет `detectViolations()`: незаявленная зависимость или любой цикл валит
 тест — исключающих фильтров нет (цикл `chat ↔ economy` устранён), плюс
-два теста читают исходники напрямую (см. `architecture/modules/module-boundaries.md`).
+два теста читают исходники напрямую (см. `backend/modules/module-boundaries.md`).
 
 ## 6. Сериализация и replay
 

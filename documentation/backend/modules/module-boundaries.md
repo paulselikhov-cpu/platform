@@ -74,5 +74,5 @@
 
 ## 6. Связанные заметки
 
-- Границы слайса доменных событий (ядро шины ↔ реакции): `architecture/event/domain-event-module-layers.md`, §5.
-- Ядро заявок и его зависимости: `architecture/application/application-module-layers.md`.
+- Границы слайса доменных событий (ядро шины ↔ реакции): `backend/event/domain-event-module-layers.md`, §5.
+- Ядро заявок и его зависимости: `backend/application/application-module-layers.md`.

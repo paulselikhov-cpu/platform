@@ -8,13 +8,13 @@
 
 | Источник | Что учитывать при реализации |
 | --- | --- |
-| [Навигация Expo](../../babich-frontend/src/bootstrap/navigation.tsx), [GhostTabBar](../../babich-frontend/src/bootstrap/GhostTabBar/GhostTabBar.tsx), [план демо](stage-1.md), [фундамент Expo](../architecture/frontend/expo-foundation.md) | Уже есть смонтированные сцены, переходы, стек локаций, подсветка, blur с резервным фоном, safe area и скрытие панели при поиске и в комнате. Развивать эти компоненты. |
+| [Навигация Expo](../../babich-frontend/src/bootstrap/navigation.tsx), [GhostTabBar](../../babich-frontend/src/bootstrap/GhostTabBar/GhostTabBar.tsx), [план демо](stage-1.md), [фундамент Expo](../frontend/expo-foundation.md) | Уже есть смонтированные сцены, переходы, стек локаций, подсветка, blur с резервным фоном, safe area и скрытие панели при поиске и в комнате. Развивать эти компоненты. |
 | [Маршруты вкладок Expo](../../babich-frontend/src/bootstrap/LocationRoutes.tsx), [шапка каталога](../../babich-frontend/src/game/location/ui/LocationsHeader/LocationsHeader.tsx) | Оба префикса используют один каталог на фикстурах. «Район» показывает заглушку. «Персонаж» ведёт к настройкам. В каталоге два действия меню жёстко отключены. |
 | [Фабрика Angular](../../platform-ui/projects/babich-chat-ui/src/app/shared/nav/nav-items.factory.ts), [модель пункта](../../platform-ui/projects/babich-chat-ui/src/app/shared/nav/nav-item.interface.ts), [мобильная шапка](../../platform-ui/projects/babich-chat-ui/src/app/layout/mobile/chat-mobile/chat-mobile.ts) и [её шаблон](../../platform-ui/projects/babich-chat-ui/src/app/layout/mobile/chat-mobile/chat-mobile.html) | Фабрика питает desktop NavRail. Мобильная шапка отдельно собирает действия текущего экрана. В Expo нужны единые правила видимости и доступности с разным размещением пунктов. |
 | [Вкладка района Angular](../../platform-ui/projects/babich-chat-ui/src/app/layout/mobile/views/district-tab-view/district-tab-view.ts), [сведения о районе](../../platform-ui/projects/babich-chat-ui/src/app/shared/menu/district-info-menu/district-info-menu.ts), [таб-бар Angular](../../platform-ui/projects/babich-chat-ui/src/app/shared/components/mobile/mobile-tab-bar/mobile-tab-bar.ts) | В полном Angular-клиенте корень района открывает новости, есть сегменты уведомлений и информации. В §12 для этапа 2 предусмотрена только базовая информация. Название района в шапке и смысл бейджа брать из Angular. |
-| [Шпаргалка REST и STOMP](../architecture/front-back-communication.md), [сервис уведомлений Angular](../../platform-ui/projects/babich-chat-ui/src/app/services/backend-services/http/notification.service.ts), [счётчик Angular](../../platform-ui/projects/babich-chat-ui/src/app/services/notification-unread.service.ts) | Бейдж района считает уведомления персонажа. У комнат и локаций свой источник непрочитанного на этапах 3–4. Адрес подписки уведомлений содержит ID персонажа. |
+| [Шпаргалка REST и STOMP](../backend/front-back-communication.md), [сервис уведомлений Angular](../../platform-ui/projects/babich-chat-ui/src/app/services/backend-services/http/notification.service.ts), [счётчик Angular](../../platform-ui/projects/babich-chat-ui/src/app/services/notification-unread.service.ts) | Бейдж района считает уведомления персонажа. У комнат и локаций свой источник непрочитанного на этапах 3–4. Адрес подписки уведомлений содержит ID персонажа. |
 
-Ссылки на `architecture/ui/mobile-shell.md` и `architecture/ui/theming.md` из §1 дорожной карты в этом дереве отсутствуют. Для шапки и панели ориентиры — мобильный шаблон Angular, принятые решения демо и фактические токены Expo.
+Ссылки на `backend/ui/mobile-shell.md` и `backend/ui/theming.md` из §1 дорожной карты в этом дереве отсутствуют. Для шапки и панели ориентиры — мобильный шаблон Angular, принятые решения демо и фактические токены Expo.
 
 ## Порядок реализации
 
@@ -80,7 +80,7 @@
 
 ### 6. Принять этап
 
-**Файлы.** Для новых правил предусмотреть `src/game/navigation/buildNavItems.test.ts` и `src/bootstrap/useNotificationBadge.test.ts`; проверки взаимодействия добавить рядом с `GhostTabBar` для повторного тапа и скрытия. Использовать имеющиеся Jest, jest-expo и React Native Testing Library. Результаты записать в [MIGRATION_STATUS.md](MIGRATION_STATUS.md). После реализации актуализировать затронутые разделы [заметки Expo](../architecture/frontend/expo-foundation.md).
+**Файлы.** Для новых правил предусмотреть `src/game/navigation/buildNavItems.test.ts` и `src/bootstrap/useNotificationBadge.test.ts`; проверки взаимодействия добавить рядом с `GhostTabBar` для повторного тапа и скрытия. Использовать имеющиеся Jest, jest-expo и React Native Testing Library. Результаты записать в [MIGRATION_STATUS.md](MIGRATION_STATUS.md). После реализации актуализировать затронутые разделы [заметки Expo](../frontend/expo-foundation.md).
 
 | Проверка после реализации | Наблюдаемый результат |
 | --- | --- |

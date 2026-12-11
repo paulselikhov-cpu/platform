@@ -19,11 +19,11 @@ com/platform/
     │   └── wallet/             # Wallet, WalletType, WalletRepository
     ├── engines/                # 2: универсальные платформенные движки
     │   ├── application/        # ядро процесса заявки (Application, HandlerRegistry)
-    │   │                       # (см. architecture/application/application-module-layers.md)
+    │   │                       # (см. ../backend/application/application-module-layers.md)
     │   ├── chatRoom/           # движок комнат чата: сообщения, непрочитанное, присутствие, STOMP
-    │   │                       # (см. architecture/chat/chat-room-module-layers.md)
+    │   │                       # (см. ../backend/chat/chat-room-module-layers.md)
     │   ├── domainEvent/        # ядро событий: DomainEvent, EventType, ScopeType, events/, DomainEventPublisher
-    │   │                       # (см. architecture/event/domain-event-module-layers.md)
+    │   │                       # (см. ../backend/event/domain-event-module-layers.md)
     │   ├── economy/            # CoinService — единая точка изменений монет/XP + адаптер оплаты локаций
     │   ├── notification/       # Notification: хранение + REST
     │   ├── poll/               # Poll/PollCandidate/PollVote, PollResultDispatcher
@@ -97,7 +97,7 @@ com/platform/
 - **Энергия**: `EnergyService`, вычисление регенерации от `energyLastUpdated`;
   восстановление и списание блокируют строку `ChatUser`, чтобы конкурентные
   изменения энергии не теряли обновления.
-  Redis пока не подключён (план — см. architecture/realtime/scale-targets-and-redis.md).
+  Redis пока не подключён (план — см. ../backend/realtime/scale-targets-and-redis.md).
 - **Уровень**: `PersonLevel` — enum с XP-порогами (`PersonLevel.fromXp`),
   сервис `PersonLevelService` (гейты: `hasMinLevel`, порог следующего уровня для UI).
   Сейчас заданы пять уровней с порогами 0, 200, 600, 1500 и 3500 XP; отдельной
@@ -118,7 +118,7 @@ com/platform/
   ADMIN или MODERATOR.
   При resolve публикуются `ApplicationResolvedEvent` (ядро) и
   `CharacterUpdatedEvent` (стратегия, через решение) — см.
-  architecture/application/application-module-layers.md.
+  ../backend/application/application-module-layers.md.
 - **Выборы**: `ElectionService` → `PollService` → по истечении `endsAt`
   `PollCloseCheckHandler` (через SchedulerGateway) → `PollResultDispatcher` →
   `ElectionResult` назначает победителя мэром через `ChatUser.civicRole = MAYOR`
@@ -171,4 +171,4 @@ com/platform/
 
 1. Код
 2. `vision/concept.md` (намерение, пишет человек)
-3. Этот файл и `architecture/*` (факты, пишет AI — при расхождении править документ)
+3. Этот файл и `../backend/*` (факты, пишет AI — при расхождении править документ)

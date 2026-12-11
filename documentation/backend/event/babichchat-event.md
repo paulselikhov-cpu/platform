@@ -1,6 +1,6 @@
 # BabichChat — архитектура событий, действий и уведомлений
 
-> Дополнение к `vision/concept.md` и `system-model/mvp-ai-brief.md`. Отвечает на
+> Дополнение к `vision/concept.md` и [`status/mvp-ai-brief.md`](../../status/mvp-ai-brief.md). Отвечает на
 > вопрос «как физически ходят данные»: от нажатия кнопки на фронте — до уведомления у другого пользователя.
 >
 > Общий принцип: **действие (Action) → доменный сервис → доменное событие
@@ -28,7 +28,7 @@ Domain Events**, реализуемый через Spring следующим о�
 
 ```mermaid
 flowchart TB
-    subgraph Клиент["Клиент (Angular / будущий RN)"]
+    subgraph Клиент["Клиент React Native + Expo"]
         UI[UI-действие: кнопка/форма]
     end
 
@@ -80,7 +80,7 @@ Kafka с первого дня. Но структуру полезно закл�
 с чётким контрактом полей. Тогда переход с монолитного `@EventListener` на
 Kafka/RabbitMQ в будущем (например, когда понадобится React Native + пуши на
 телефон в реальном времени, независимо от того, жив ли конкретный под с
-Angular-сессией) — это **замена транспорта, а не переписывание бизнес-логики**.
+Expo-сессией) — это **замена транспорта, а не переписывание бизнес-логики**.
 
 **Рекомендация для MVP:** используйте `ApplicationEventPublisher` +
 `@TransactionalEventListener(phase = AFTER_COMMIT)` — событие публикуется
@@ -222,7 +222,7 @@ flowchart LR
         NOT[NotificationService]
         WSG[STOMP Broker /user/queue/*]
     end
-    subgraph FE[Angular / React Native]
+    subgraph FE[React Native + Expo]
         SOCK[Единое STOMP-соединение]
         BELL[Колокольчик в шапке]
         CHATWIN[Окно чата]

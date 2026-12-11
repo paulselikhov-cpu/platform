@@ -10,12 +10,12 @@
 
 | Что воспроизводим | Где сверять |
 |---|---|
-| Провайдеры, границы модулей, тема, префиксы URL и состояние этапа 0 | [Фундамент Expo](../architecture/frontend/expo-foundation.md), [статус миграции](MIGRATION_STATUS.md), `src/bootstrap/{AppProviders,navigation}.tsx`, `src/app/chat` |
-| Адрес локации и родитель комнаты | [Адресация по code](../../documentation/architecture/chat/location-code-addressing.md), [маршрутизация](../../documentation/architecture/chat/location-room-routing.md). Обозначение `:locationId` в таблице второй заметки читать как `:code` по действующим маршрутам Expo и вызовам Angular |
+| Провайдеры, границы модулей, тема, префиксы URL и состояние этапа 0 | [Фундамент Expo](../frontend/expo-foundation.md), [статус миграции](MIGRATION_STATUS.md), `src/bootstrap/{AppProviders,navigation}.tsx`, `src/app/chat` |
+| Адрес локации и родитель комнаты | [Адресация по code](../../documentation/backend/chat/location-code-addressing.md), [маршрутизация](../../documentation/backend/chat/location-room-routing.md). Обозначение `:locationId` в таблице второй заметки читать как `:code` по действующим маршрутам Expo и вызовам Angular |
 | Шапка, видимость вкладок, возвраты | [chat-mobile](../../platform-ui/projects/babich-chat-ui/src/app/layout/mobile/chat-mobile) — шаблон, SCSS и методы `onBack`, `onTabSelected`; [mobile-tab-bar](../../platform-ui/projects/babich-chat-ui/src/app/shared/components/mobile/mobile-tab-bar), [default-tabs-set](../../platform-ui/projects/babich-chat-ui/src/app/shared/default-components/default-tabs-set) |
 | Категории, поиск, строки, жесты | [sidebar](../../platform-ui/projects/babich-chat-ui/src/app/features/sidebar), [swipe-tabs.directive.ts](../../platform-ui/projects/babich-chat-ui/src/app/shared/directives/swipe-tabs.directive.ts), [location-main](../../platform-ui/projects/babich-chat-ui/src/app/features/location/location-main), [room-list](../../platform-ui/projects/babich-chat-ui/src/app/features/location/room-list) |
 
-Указанные в общей миграции заметки `architecture/ui/mobile-shell.md` и `architecture/ui/theming.md` по этим путям отсутствуют. Визуальный эталон — мобильная Angular-разметка вместе с её SCSS. Например, в шаблоне корня есть заголовок «Локации», но мобильный стиль скрывает его и отдаёт ширину поиску.
+Указанные в общей миграции заметки `backend/ui/mobile-shell.md` и `backend/ui/theming.md` по этим путям отсутствуют. Визуальный эталон — мобильная Angular-разметка вместе с её SCSS. Например, в шаблоне корня есть заголовок «Локации», но мобильный стиль скрывает его и отдаёт ширину поиску.
 
 ## Порядок реализации
 

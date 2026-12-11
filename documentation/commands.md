@@ -80,23 +80,15 @@ netstat -ano | grep ':8090 '
 taskkill //PID <PID> //F
 ```
 
-## Frontend (platform-ui — Angular)
+## Frontend (React Native + Expo)
 
 ```bash
-# Установка зависимостей
-cd platform-ui && npm install
-
-# Запуск dev-сервера
-cd platform-ui && npm run start
-
-# Порт по умолчанию — 4201 (задан в angular.json, serve-standalone).
-# `ng serve <project> --port=N` НЕ работает: билдер федерации отвечает
-# "Unknown argument: port". Если 4201 занят (например, уже запущен сервер),
-# освободить порт — иначе старт падает с "Port 4201 is already in use".
-cd platform-ui && netstat -ano | grep ':4201 '
-
-# Сборка
-cd platform-ui && npx ng build --project babich-chat-ui
+cd babich-frontend
+npm install
+npm start
+npm run web
+npm run android
+npm run ios
 ```
 
 ## Git
@@ -121,7 +113,6 @@ find babich-app/src/main/java/com/platform/chat/modules -type f -name '*.java' |
 # Где объявлена сущность / поле / эндпоинт
 grep -rn "class ChatUser" babich-app/src/main/java --include='*.java'
 grep -rn "@GetMapping\|@PostMapping" babich-app/src/main/java --include='*.java'
-grep -rn "someSignal" platform-ui/projects/babich-chat-ui/src/app --include='*.ts'
 ```
 
 ## Инфраструктура (Docker)
@@ -131,7 +122,7 @@ grep -rn "someSignal" platform-ui/projects/babich-chat-ui/src/app --include='*.t
 docker-compose up -d
 
 # Запуск только Redis (используется начиная с этапа R3, см.
-# documentation/architecture/realtime/scale-targets-and-redis.md)
+# documentation/backend/realtime/scale-targets-and-redis.md)
 docker-compose up -d redis
 
 # Остановка
@@ -168,13 +159,6 @@ docker exec babich-postgres psql -U chatuser -d chatdb \
   -c "DROP TABLE IF EXISTS location_members;" -c "DROP TABLE IF EXISTS location_posts;"
 ```
 
-## Генерация сущностей / компонентов (Angular)
-
-```bash
-cd platform-ui && npx ng generate component features/example/example-component
-cd platform-ui && npx ng generate service services/example-service
-cd platform-ui && npx ng generate interface models/example/example-model
-```
 
 ## Git
 

@@ -2,7 +2,7 @@
 
 > Факты о текущей реализации (после рефакторинга модуля заявок). Намерение —
 > `vision/concept.md`,
-> карта кода — `system-model/mvp-ai-brief.md`.
+> карта кода — [`status/mvp-ai-brief.md`](../../status/mvp-ai-brief.md).
 
 ## 1. Два слайса вместо одного «разорванного»
 
@@ -21,7 +21,7 @@ entity ядра на него ссылалась — это давало нап�
 слайса `chat.*`. Сейчас исключающих фильтров в `ModuleBoundaryTest` больше нет:
 цикл устранён, `detectViolations().throwIfPresent()` роняет любой новый, а поверх
 байткода проверяются ещё и исходники (инлайн констант Modulith не видит) —
-см. `architecture/modules/module-boundaries.md`.
+см. `backend/modules/module-boundaries.md`.
 
 ## 2. Кто публикует события
 
@@ -59,7 +59,7 @@ public interface ApplicationHandler {
 ```
 
 - эффект стратегия применяет сама и синхронно (обязательный эффект не может быть
-  «может быть, случится» — DoD в `architecture/event/how-to-use-event-architecture.md`);
+  «может быть, случится» — DoD в `backend/event/how-to-use-event.md`);
 - заявку стратегия не меняет и не сохраняет: статус, текст результата и время
   обработки применяет ядро (`ApplicationService.requirePending` + `applyDecision`);
 - события стратегия не публикует, а возвращает в решении.

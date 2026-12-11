@@ -46,19 +46,19 @@ D:\babich\babich-frontend - react-native проект миграции.
 | Тема | Файл |
 |---|---|
 | Обзор и ссылки | `documentation/project-card.md` |
-| Все REST-ручки и WS-топики | `documentation/architecture/front-back-communication.md` |
-| Мобильный shell: маршруты, вкладки, `⋮`, жесты, лента | `documentation/architecture/ui/mobile-shell.md` |
-| Темы и design tokens | `documentation/architecture/ui/theming.md` |
-| Маршрутизация локации/комнаты, доступ 403/404 | `documentation/architecture/chat/location-room-routing.md` |
-| Адресация локаций по `code` | `documentation/architecture/chat/location-code-addressing.md` |
-| LocationFeature: разделы и действия локации | `documentation/architecture/chat/location-feature.md` |
-| Непрочитанные (read status) | `documentation/architecture/chat/read-status.md` |
-| STOMP-транспорт и чат-сервис | `documentation/architecture/websocket/stomp-and-chat-service.md` |
-| Ранняя подписка на топики | `documentation/architecture/websocket/early-topic-subscription.md` |
-| Отказ WS по 401 | `documentation/architecture/websocket/ws-connect-auth-failure.md` |
-| Presence | `documentation/architecture/presence/online-tracking.md`, `location-users-menu-sync.md` |
-| Реактивное обновление персонажа | `documentation/architecture/reactive-character-updates.md` |
-| Районы, системные локации, civicRole | `documentation/architecture/world/districts-and-public-locations.md` |
+| Все REST-ручки и WS-топики | `documentation/backend/front-back-communication.md` |
+| Мобильный shell: маршруты, вкладки, `⋮`, жесты, лента | `documentation/backend/ui/mobile-shell.md` |
+| Темы и design tokens | `documentation/backend/ui/theming.md` |
+| Маршрутизация локации/комнаты, доступ 403/404 | `documentation/backend/chat/location-room-routing.md` |
+| Адресация локаций по `code` | `documentation/backend/chat/location-code-addressing.md` |
+| LocationFeature: разделы и действия локации | `documentation/backend/chat/location-feature.md` |
+| Непрочитанные (read status) | `documentation/backend/chat/read-status.md` |
+| STOMP-транспорт и чат-сервис | `documentation/backend/websocket/stomp-and-chat-service.md` |
+| Ранняя подписка на топики | `documentation/backend/websocket/early-topic-subscription.md` |
+| Отказ WS по 401 | `documentation/backend/websocket/ws-connect-auth-failure.md` |
+| Presence | `documentation/backend/presence/online-tracking.md`, `location-users-menu-sync.md` |
+| Реактивное обновление персонажа | `documentation/backend/reactive-character-updates.md` |
+| Районы, системные локации, civicRole | `documentation/backend/world/districts-and-public-locations.md` |
 | Сценарии входа и создания персонажа | `documentation/scenarios/1. entry-default-district.md`, `1.1 сreate-character.md` |
 | Игровые механики (по необходимости) | `documentation/vision/concept.md` |
 

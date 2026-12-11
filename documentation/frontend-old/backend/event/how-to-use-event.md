@@ -6,7 +6,7 @@
 > с отсылками на реальные файлы кода.
 >
 > Если контекст потерян — читать этот файл первым, затем
-> [`babichchat-event-architecture.md`](babichchat-event-architecture.md) (зачем это всё).
+> [`babichchat-event.md`](babichchat-event.md) (зачем это всё).
 
 ---
 
@@ -300,7 +300,7 @@ public void giveCoins(Long userId, long amount, CoinUpdateReason reason, Long re
    `/user/{username}/queue/notifications`.
 3. `CharacterUpdatedEventListener` ловит второй: WS-пуш в
    `/user/queue/character-updated` → фронт перезагружает профиль
-   (`CurrentChatUserService.refresh()`), см. architecture/reactive-character-updates.md.
+   (`CurrentChatUserService.refresh()`), см. backend/reactive-character-updates.md.
 
 ### Пример В. Выборы: «закрылись» → назначение + уведомление всем
 1. `ElectionService.closeElection` закрывает голосование через `PollService` —
@@ -330,7 +330,7 @@ public void giveCoins(Long userId, long amount, CoinUpdateReason reason, Long re
    в «может быть, случится».
 5. **Границы модулей**: публикатор и подписчик не импортируют друг друга
    напрямую, общаются только через событие в `core.modules.domainEvent`
-   (см. architecture/event/domain-event-module-layers.md).
+   (см. backend/event/domain-event-module-layers.md).
 6. **Тесты**:
    - тест факта публикации (`@RecordApplicationEvents`) — сервис действительно
      опубликовал событие с верным payload;

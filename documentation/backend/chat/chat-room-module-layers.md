@@ -1,9 +1,10 @@
 # Слайс «чат комнаты»: сообщения, непрочитанное, присутствие, STOMP-адаптеры
 
 > Факты о текущей реализации (после объединения бывших слайсов `message`,
-> `onlineSession` и переноса STOMP-адаптеров чата). Карта кода — `system-model/mvp-ai-brief.md`,
-> присутствие как подсистема — `architecture/presence/online-tracking.md`, read-status —
-> `architecture/chat/read-status.md`.
+> `onlineSession` и переноса STOMP-адаптеров чата). Карта кода —
+> [`status/mvp-ai-brief.md`](../../status/mvp-ai-brief.md),
+> присутствие как подсистема — `backend/presence/online-tracking.md`, read-status —
+> `backend/chat/read-status.md`.
 
 ## 1. Консолидация слайса и разделение с WebSocket-инфраструктурой
 

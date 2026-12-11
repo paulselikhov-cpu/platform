@@ -87,6 +87,6 @@ SimpleBroker остался бы in-JVM, JPA остался бы блокиру�
 
 ## Связанные документы
 
-- [`architecture/presence/online-tracking.md`](../presence/online-tracking.md) — текущая presence-схема (PostgreSQL)
-- [`architecture/event/babichchat-event-architecture.md`](../event/babichchat-event-architecture.md) — событийная архитектура
+- [`backend/presence/online-tracking.md`](../presence/online-tracking.md) — текущая presence-схема (PostgreSQL)
+- [`backend/event/babichchat-event.md`](../event/babichchat-event.md) — событийная архитектура
 - [`vision/concept.md`](../../vision/concept.md) §9 — Redis TTL для кулдаунов/энергии (пишется человеком)
