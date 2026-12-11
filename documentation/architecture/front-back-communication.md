@@ -58,7 +58,7 @@
 | Метод фронта | Где вызывается | Ручка на бэке | Что делает |
 |---|---|---|---|
 | `districtService.getAllDistricts()` | `features/district-select/district-select.ts`; `features/sidebar/sidebar/sidebar.ts` | `GET /api/districts`, `DistrictController.getAllDistricts` | Список всех районов. |
-| `districtService.getDistrictById(id)` | не используется в UI | `GET /api/districts/{id}`, `DistrictController.getDistrictById` | Район по id с системными локациями. |
+| `districtService.getDistrictById(id, characterId?)` | `layout/mobile/chat-mobile/chat-mobile.ts` | `GET /api/districts/{id}`, `DistrictController.getDistrictById` | Мобильная шапка запрашивает имя района. Для списка открытых системных локаций своего района нужен query-параметр `characterId`. |
 | `districtService.getSystemLocations(districtId)` | `shared/components/modals/district-info-modal/district-info-modal.ts` | `GET /api/districts/{id}/system-locations`, `DistrictController.getSystemLocations` | Системные локации района (мэрия, площадь Ленина и т.д.). |
 | `districtService.getSettings(districtId)` | `shared/menu/district-settings-menu/district-settings-menu.ts` | `GET /api/districts/{districtId}/settings`, `DistrictSettingsController.getSettings` | Настройки района (админ-панель, ADMIN/MODERATOR). |
 | `districtService.updateSettings(districtId, body)` | `shared/menu/district-settings-menu/district-settings-menu.ts` | `PUT /api/districts/{districtId}/settings`, `DistrictSettingsController.updateSettings` | Обновить настройки района (ADMIN/MODERATOR). |

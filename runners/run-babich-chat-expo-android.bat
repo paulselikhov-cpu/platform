@@ -21,6 +21,19 @@ if not exist "%APP_DIR%\package.json" (
     goto failed
 )
 
+echo Detecting the active IPv4 address on 192.168.0.x...
+for /f "delims=" %%I in ('powershell.exe -NoProfile -Command "$ip = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | ForEach-Object { $_.IPv4Address } | Where-Object { $octets = $_.IPAddress.Split([char]46); $octets[0] -eq 192 -and $octets[1] -eq 168 -and $octets[2] -eq 0 } | Select-Object -First 1 -ExpandProperty IPAddress; if ($ip) { $ip }"') do set "BABICH_HOST_IPV4=%%I"
+if not defined BABICH_HOST_IPV4 (
+    echo ERROR: Could not find an active IPv4 address on 192.168.0.x.
+    echo Connect this computer to the local network and try again.
+    goto failed
+)
+set "EXPO_PUBLIC_API_URL=http://%BABICH_HOST_IPV4%"
+set "EXPO_PUBLIC_WS_URL=ws://%BABICH_HOST_IPV4%/ws"
+echo Backend REST: %EXPO_PUBLIC_API_URL%
+echo Backend WebSocket: %EXPO_PUBLIC_WS_URL%
+echo.
+
 where node >nul 2>&1
 if errorlevel 1 (
     echo ERROR: Node.js was not found in PATH.
