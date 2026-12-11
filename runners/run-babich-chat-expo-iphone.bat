@@ -88,7 +88,12 @@ if "%BUILD_IOS%"=="1" (
 echo.
 echo Starting Metro for the iOS development client.
 echo Open the QR code with the installed BabichChat development build, not Expo Go.
-call npm.cmd run start -- --dev-client
+for /f "delims=" %%P in ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0ensure-expo-port.ps1" -Port 8081') do set "EXPO_PORT=%%P"
+if not defined EXPO_PORT (
+    echo ERROR: Could not prepare an available Expo Metro port.
+    goto failed
+)
+call npm.cmd run start -- --dev-client --port %EXPO_PORT%
 if errorlevel 1 (
     echo ERROR: Expo development server failed to start.
     goto failed

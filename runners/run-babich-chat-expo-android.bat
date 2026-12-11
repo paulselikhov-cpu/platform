@@ -99,7 +99,17 @@ if /i "%BUILD_MODE%"=="preview" if exist "android\app\build.gradle" (
         goto failed
     )
 )
-call npm.cmd run android -- %EXPO_ANDROID_ARGS%
+if /i "%BUILD_MODE%"=="preview" goto run_android
+
+for /f "delims=" %%P in ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0ensure-expo-port.ps1" -Port 8081') do set "EXPO_PORT=%%P"
+if not defined EXPO_PORT (
+    echo ERROR: Could not prepare an available Expo Metro port.
+    goto failed
+)
+set "EXPO_PORT_ARGS=--port %EXPO_PORT%"
+
+:run_android
+call npm.cmd run android -- %EXPO_ANDROID_ARGS% %EXPO_PORT_ARGS%
 if errorlevel 1 (
     echo ERROR: Expo Android build or installation failed.
     echo Android devices currently visible to ADB:
