@@ -141,6 +141,17 @@ docker-compose down
 docker-compose logs -f
 ```
 
+### Локальная веб-версия Expo
+
+Готовый экспорт из `babich-frontend/dist` доступен по адресу
+[localhost/babich-chat/](http://localhost/babich-chat/).
+Чтобы применить конфигурацию Nginx к уже собранному экспорту, выполните из
+корня репозитория:
+
+```powershell
+docker compose up -d --no-deps --no-build --pull never --wait nginx
+```
+
 ## База данных (dev, PostgreSQL в Docker)
 
 ```bash

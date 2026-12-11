@@ -2,14 +2,12 @@
 chcp 65001 >nul
 setlocal
 
-set "PROJECT_ROOT=%~dp0"
-set "APP_DIR=%PROJECT_ROOT%babich-frontend"
+for %%I in ("%~dp0..") do set "PROJECT_ROOT=%%~fI"
+set "APP_DIR=%PROJECT_ROOT%\babich-frontend"
 set "DIST_DIR=%APP_DIR%\dist"
-set "NGINX_CONTAINER=babich-nginx"
-set "NGINX_PATH=/usr/share/nginx/babich-chat-next"
 
 echo ==========================================
-echo BabichChat Expo Web: build and stage
+echo BabichChat Expo Web: build and publish
 echo ==========================================
 echo.
 
@@ -78,44 +76,23 @@ if not exist "%DIST_DIR%\index.html" (
     goto failed
 )
 
-echo Checking the Nginx container...
-docker exec "%NGINX_CONTAINER%" mkdir -p "%NGINX_PATH%"
+echo Applying the Expo web mount to Nginx...
+docker compose -f "%PROJECT_ROOT%\docker-compose.yml" up -d --no-deps --force-recreate nginx
 if errorlevel 1 (
-    echo ERROR: Could not prepare the Expo staging directory in Nginx.
-    echo Make sure the "%NGINX_CONTAINER%" container is running.
-    goto failed
-)
-
-echo Copying the web build to the Expo staging path...
-docker cp "%DIST_DIR%\." "%NGINX_CONTAINER%:%NGINX_PATH%/"
-if errorlevel 1 (
-    echo ERROR: Failed to copy the Expo web build.
-    goto failed
-)
-
-docker exec "%NGINX_CONTAINER%" nginx -t
-if errorlevel 1 (
-    echo ERROR: Nginx configuration check failed; reload was skipped.
-    goto failed
-)
-
-docker exec "%NGINX_CONTAINER%" nginx -s reload
-if errorlevel 1 (
-    echo ERROR: Nginx reload failed.
+    echo ERROR: Could not apply the Nginx container configuration.
     goto failed
 )
 
 echo.
 echo ==========================================
-echo Expo web staging deployment completed.
-echo Open: http://localhost/babich-chat-next/
-echo Angular deployment was not replaced.
+echo Expo web publication completed.
+echo Open: http://localhost/babich-chat/
 echo ==========================================
 pause
 exit /b 0
 
 :failed
 echo.
-echo Expo web staging deployment did not complete.
+echo Expo web publication did not complete.
 pause
 exit /b 1

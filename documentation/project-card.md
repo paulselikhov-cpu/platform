@@ -4,8 +4,9 @@
 Жители общаются в текстовых локациях, зарабатывают монеты, прокачивают персонажа,
 создают бизнес, вступают в группировки.
 
-**Текущая реализация:** Java (Spring) backend + Angular (`platform-ui`) +
-PostgreSQL + Redis. Целевой продукт — только BabichChat на React Native + Expo
+**Текущая реализация:** Java (Spring) backend, PostgreSQL и Redis, клиент Angular
+(`platform-ui`) и клиент Expo (`babich-frontend`) с онбордингом и демо навигации.
+Целевой продукт — только BabichChat на React Native + Expo
 для iOS/Android и React Native Web; отдельная Platform-оболочка не планируется.
 `platform-ui`, Angular и Capacitor сохраняются; их удаление возможно только по
 отдельному решению пользователя.
@@ -22,8 +23,8 @@ PostgreSQL + Redis. Целевой продукт — только BabichChat н
 | **Системная модель (карта кода)** | [`system-model/mvp-ai-brief.md`](system-model/mvp-ai-brief.md) | AI | Что реально есть в коде: модули, сущности, где искать |
 | **Шпаргалка фронт↔бэк** | [`architecture/front-back-communication.md`](architecture/front-back-communication.md) | AI | Все REST-ручки и WS-топики |
 | **Команды** | [`commands.md`](commands.md) | AI (актуализирует) | Сборка/запуск backend, frontend, Docker |
-| **Этап 1 Expo** | [План мобильной навигации по локациям](migrations/stage-1.md) | Гибрид | Офлайн-демо каталога, локации и комнаты |
-| **React Native + Expo** | [`../babich-frontend/MIGRATION_STATUS.md`](../babich-frontend/MIGRATION_STATUS.md) | AI | Реализация и приёмка этапов миграции клиента BabichChat |
+| **Этап 1 Expo** | [План миграции](migrations/react-native-migration.md#12-этапы-миграции), [план демо](migrations/stage-1.md) | Гибрид | Вход, выбор района, создание персонажа и офлайн-навигация |
+| **React Native + Expo** | [Статус миграции](migrations/MIGRATION_STATUS.md) | AI | Реализация и приёмка этапов миграции клиента BabichChat |
 
 ## Архитектурные заметки (AI, "как реализовано")
 

@@ -4,9 +4,15 @@ setlocal
 
 for %%I in ("%~dp0..") do set "PROJECT_ROOT=%%~fI"
 set "APP_DIR=%PROJECT_ROOT%\babich-frontend"
+set "BUILD_MODE=development"
+set "EXPO_ANDROID_ARGS=--device"
+if /i "%~1"=="release" (
+    set "BUILD_MODE=preview"
+    set "EXPO_ANDROID_ARGS=--variant preview --device --no-bundler --app-id ru.company.babichchat.preview"
+)
 
 echo ==========================================
-echo BabichChat Expo Android: build and install
+echo BabichChat Expo Android: build and install ^(%BUILD_MODE%^)
 echo ==========================================
 echo.
 
@@ -47,6 +53,7 @@ if not defined ANDROID_HOME (
 )
 set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
 set "ADB=%ANDROID_HOME%\platform-tools\adb.exe"
+set "PATH=%ANDROID_HOME%\platform-tools;%ANDROID_HOME%\emulator;%PATH%"
 echo Using Android SDK at %ANDROID_HOME%.
 
 cd /d "%APP_DIR%"
@@ -71,8 +78,15 @@ if errorlevel 1 (
     goto failed
 )
 
-echo Select the device or emulator for this development build.
-call npm.cmd run android -- --device
+echo Select the device or emulator for this %BUILD_MODE% build.
+if /i "%BUILD_MODE%"=="preview" if exist "android\app\build.gradle" (
+    node plugins\withAndroidPreview.js
+    if errorlevel 1 (
+        echo ERROR: Could not configure the Android preview build type.
+        goto failed
+    )
+)
+call npm.cmd run android -- %EXPO_ANDROID_ARGS%
 if errorlevel 1 (
     echo ERROR: Expo Android build or installation failed.
     echo Android devices currently visible to ADB:
@@ -83,7 +97,7 @@ if errorlevel 1 (
 
 echo.
 echo ==========================================
-echo Android development build completed.
+echo Android %BUILD_MODE% build completed.
 echo ==========================================
 pause
 exit /b 0
