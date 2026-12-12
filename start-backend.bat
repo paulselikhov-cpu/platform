@@ -102,6 +102,7 @@ if errorlevel 1 (
 
 set "SPRING_JPA_HIBERNATE_DDL_AUTO=create"
 set "JOKS_DEFAULT_PASSWORD=123456"
+set "KISSKA_DEFAULT_PASSWORD=123456"
 echo Starting backend with ddl-auto=create. Keep this window open while using the app.
 echo Close this window or press Ctrl+C to stop the backend.
 echo.

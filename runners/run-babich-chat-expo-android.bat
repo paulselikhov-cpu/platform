@@ -30,6 +30,9 @@ if not defined BABICH_HOST_IPV4 (
 )
 set "EXPO_PUBLIC_API_URL=http://%BABICH_HOST_IPV4%"
 set "EXPO_PUBLIC_WS_URL=ws://%BABICH_HOST_IPV4%/ws"
+rem Pass the detected addresses to Gradle so preview bundle caching tracks host changes.
+set "ORG_GRADLE_PROJECT_EXPO_PUBLIC_API_URL=%EXPO_PUBLIC_API_URL%"
+set "ORG_GRADLE_PROJECT_EXPO_PUBLIC_WS_URL=%EXPO_PUBLIC_WS_URL%"
 echo Backend REST: %EXPO_PUBLIC_API_URL%
 echo Backend WebSocket: %EXPO_PUBLIC_WS_URL%
 echo.
