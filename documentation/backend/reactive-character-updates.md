@@ -1,52 +1,42 @@
 # Реактивное обновление персонажа (без F5)
 
-> Как реализовано: сервер сам пушит факт изменения персонажа, фронт
-> перезагружает `currentChatUser` без F5.
-
-## Проблема
-
-Каждый клиент держит собственный локальный сигнал `currentChatUser`
-(`CurrentChatUserService`). Изменения на сервере (одобрение заявки,
-админская правка) не доходили до открытых SPA-вкладок до перезагрузки
-страницы.
+Spring отправляет владельцу ID изменённого персонажа. Клиент получает
+актуальные данные отдельным запросом профиля.
 
 ## Бэкенд
 
-1. **Событие** `CharacterUpdatedEvent` (`core.event`, `EventType.CHARACTER_UPDATED`):
+1. **Событие** `CharacterUpdatedEvent` (`engines.domainEvent.events`, `EventType.CHARACTER_UPDATED`)
    - зарегистрировано в `@JsonSubTypes` базового `DomainEvent` (нужно для
      replay из `event_publication`);
    - `targetId = scopeId = characterId` (внутренний ChatUser.id);
    - payload пуст — слушателю достаточно id, полный профиль фронт
      перезапрашивает сам по REST.
-2. **Публикация**: `ApplicationService.resolve()` публикует событие в той же
-   транзакции, что и применение последствий заявки (`handler.handle()` +
-   `save`), — только для заявок, меняющих ChatUser (паспорт, лицензия).
-3. **Подписчик** `CharacterUpdatedListener` (модуль notification,
-   `@ApplicationModuleListener` — AFTER_COMMIT + outbox-гарантии Modulith):
+2. **Публикация.** При выдаче паспорта `RegisterPassport` возвращает событие
+   в составе решения, а `ApplicationService` публикует события решения.
+   В магазине событие публикуют `ShopService.purchase` и `useInventoryItem`.
+   В `ChatUserService.updateCharacterSettings` публикации этого события нет.
+3. **Подписчик** `features.domainEvent.listeners.CharacterUpdatedEventListener`
+   использует `@ApplicationModuleListener` после фиксации транзакции.
    - по `characterId` находит `ChatUser` → у него есть `username`;
    - WS-пуш `SimpMessagingTemplate.convertAndSendToUser(username,
      "/queue/character-updated", new CharacterUpdatedResponse(character.getId()))`;
-   - `CharacterUpdatedResponse` — record c одним полем `characterId`.
+   - `CharacterUpdatedResponse(Long id)` сериализуется как `{"id":42}`.
 
-Адресация по `characterId` (не по User.id): у пользователя несколько
-персонажей (по одному на район), обновляться должен только изменённый.
+Клиент подписывается на `/user/queue/character-updated` без суффикса.
+У аккаунта может быть несколько персонажей по одному на район.
+Поле `id` в сообщении соответствует `ChatUser.id`.
 
-## Фронтенд
+## Angular
 
-4. Подписка в `CurrentChatUserService` (root, живёт всё время):
-   `stomp.topic<{characterId}>('/user/queue/character-updated')` → `refresh()`.
-   Используется существующее WS-соединение (`StompConnectionService`), новое
-   не создаётся.
-5. Следствия автоматические (всё подписано на `currentChatUser`):
-   - `CharacterPanel` (монеты/энергия/XP/паспорт/лицензия/статус) обновляется
-     у владельца;
-   - роль → видимость пунктов nav-rail (в т.ч. «Настройки района») меняется
-     реактивно;
-   - уровень пересчитывается (XP → порог уровня на бэке).
+`CurrentChatUserService` подписан через `StompConnectionService`.
+Тип события в Angular указывает `characterId`, но обработчик не читает
+тело сообщения и вызывает `refresh()` для выбранного района при любом сигнале.
+После получения профиля клиент запрашивает уровень и порог XP по ID персонажа.
+`CharacterPanel` показывает имя, логин, монеты, уровень, энергию и XP.
 
 ## Связь с уведомлением о заявке
 
-Параллельно в `/user/queue/notifications` уходит уведомление
+Отдельно в `/user/queue/notifications.{characterId}` уходит уведомление
 APPLICATION_RESULT с контекстом `data={applicationType, applicationStatus}`
 — фронт использует его для отображения в колокольчике и точечных реакций на
 конкретный тип заявки. Канал `character-updated` — общий «факт изменения
