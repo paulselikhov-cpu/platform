@@ -83,6 +83,7 @@
 | `locationService.getTemplates()` | `features/location/create-location/create-location.ts` | `GET /api/location-templates`, `LocationTemplateController.getAllTemplates` | Шаблоны для создания локации. |
 | `locationService.createLocation(req)` | `features/location/create-location/create-location.ts` | `POST /api/locations`, `LocationController.createLocation` | Создать локацию из шаблона. |
 | `locationService.joinLocation(inviteCode, characterId)` | `features/location/find-location/find-location.ts` | `POST /api/locations/join/{inviteCode}?characterId=`, `LocationController.joinLocation` | Вступить в локацию по invite-коду. |
+| `location.joinPublic(locationId, characterId)` | Expo `bootstrap/useJoinLocation.ts` | `POST /api/locations/{locationId}/join?characterId=`, `LocationController.joinPublicLocation` | Вступить в публичную пользовательскую локацию своего района. Контроллер проверяет владельца персонажа, сервис возвращает существующее или новое членство. |
 | `locationService.getRooms(locationId)` | `layout/desktop/chat-desktop/chat-desktop.ts` (`loadRooms`) | `GET /api/locations/{locationId}/rooms`, `LocationController.getRooms` | Список комнат локации (открытие локации). |
 | `locationService.getLocationByCode(code, characterId)` | `layout/chat-shell/chat-shell-state.ts` (`openLocation`, маршрут `/chat/location/:code/...`) | `GET /api/locations/by-code/{code}?characterId=`, `LocationController.getLocationByCode` | Локация по коду в районе персонажа с проверкой доступа (системная/публичная — всегда; приватная — только member). Ответ включает баланс кошелька, XP, вычисленный уровень, порог следующего уровня и URL изображения шаблона. |
 | `locationService.getLocation(locationId, characterId)` | Не используется в UI | `GET /api/locations/{locationId}?characterId=`, `LocationController.getLocationById` | Локация по id с проверкой доступа; ответ включает баланс кошелька и прогресс; нет локации — 404. |
@@ -179,7 +180,8 @@
 
 | Топик/событие | Где фронт слушает / шлёт | Где на бэке | Кто вызывает |
 |---|---|---|---|
-| Слушает `/topic/room.{roomId}` | `services/backend-services/webSocket/chat-websocket.service.ts` (`subscribeToRoom`) | `ChatWebSocketController.sendMessage` (convertAndSend), `MessageService.saveByUser` (convertAndSend) | `ChatWebSocketController` (новое сообщение типа `CHAT`); `MessageService` (системные `JOIN`/`DELETE`) |
+| Слушает `/topic/room.{roomId}` | `services/backend-services/webSocket/chat-websocket.service.ts` (`subscribeToRoom`) | `ChatWebSocketController.sendMessage` (convertAndSend), `MessageService.deleteMessage` (после коммита) | `ChatWebSocketController` (`CHAT`, `JOIN`), `MessageService` (`DELETE`) |
+| Слушает `/user/queue/chat-acks.{characterId}` | Expo `chat/realtime/roomSession.ts` | `ChatWebSocketController.sendMessage` | Возвращает сохранённое сообщение при повторе `clientMessageId` |
 | Слушает `/topic/typing.{roomId}` | `chat-websocket.service.ts` (`subscribeToTyping`) | `ChatWebSocketController.typing` (convertAndSend) | `ChatWebSocketController.typing` |
 | Шлёт `/app/chat.history.send` | `chat-websocket.service.ts` (`sendMessageWithSaveHistory`) ← `features/chat/chat-area/chat-area.ts` | `ChatWebSocketController.sendMessage` | Фронт (отправка сообщения) |
 | Шлёт `/app/chat.join` | `chat-websocket.service.ts` (`notifyJoin`, вызывается из `connect`) | `ChatWebSocketController.joinChat` | Фронт (вход в комнату) |

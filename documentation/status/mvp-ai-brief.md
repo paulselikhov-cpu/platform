@@ -20,7 +20,7 @@ com/platform/
     ├── engines/                # 2: универсальные платформенные движки
     │   ├── application/        # ядро процесса заявки (Application, HandlerRegistry)
     │   │                       # (см. ../backend/application/application-module-layers.md)
-    │   ├── chatRoom/           # движок комнат чата: сообщения, непрочитанное, присутствие, STOMP
+    │   ├── chatRoom/           # сообщения с UUID попытки, непрочитанное, присутствие, STOMP
     │   │                       # (см. ../backend/chat/chat-room-module-layers.md)
     │   ├── domainEvent/        # ядро событий: DomainEvent, EventType, ScopeType, events/, DomainEventPublisher
     │   │                       # (см. ../backend/event/domain-event-module-layers.md)

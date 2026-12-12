@@ -29,7 +29,7 @@
 | `entity/OnlineSession` | Присутствие: одна строка на персонажа (`character_presence`), `sessionId`, `location`, `room`, `lastHeartbeatAt` |
 | `repository/MessageRepository` | История с пагинацией, счётчики, физическое bulk-удаление по комнатам |
 | `repository/OnlineSessionRepository` | Сессии по `characterId`/`sessionId`/локации, bulk-heartbeat, очистка при старте |
-| `service/MessageService` | `saveByUser`, `getHistoryAndMarkRead`, `getHistory`, `deleteMessage(s)` |
+| `service/MessageService` | `storeAttempt`, `saveByUser`, `getHistoryAndMarkRead`, `getHistory`, `deleteMessage(s)` |
 | `service/UnreadService` | Счётчик непрочитанного (`created_at > lastReadAt` и не свои), `markRead`, WS-пуш бейджей |
 | `service/OnlineSessionService` | `enterRoom`, `leaveRoom`, `heartbeat`, `handleDisconnect`, очистка протухших сессий через `TickHandler`, счётчики онлайна, WS-presence |
 | `service/RoomContentPurgerImpl` | Реализация порта `base.room.port.RoomContentPurger` (чистка сообщений при удалении комнат) |
@@ -37,6 +37,22 @@
 | `controller/RoomStateController` | REST состояния комнат (`/api/location-users`: unread, online-счётчики) |
 | `controller/ChatWebSocketController` | STOMP-эндпоинты: `/chat.history.send`, `/chat.join`, `/chat.typing`, `/chat.leave`, `/chat.read`, `/presence.heartbeat` |
 | `eventListener/WebSocketDisconnectListener` | Слушатель `SessionDisconnectEvent` Spring WebSocket, триггерит `OnlineSessionService.handleDisconnect` |
+
+### Подтверждение отправки
+
+`/app/chat.history.send` принимает опциональный UUID `clientMessageId`.
+В транзакции `MessageService.storeAttempt` блокирует строку отправителя и ищет
+попытку по персонажу, комнате и UUID. Ограничение `uq_message_attempt`
+закрепляет уникальность этой тройки в БД. Angular может отправлять сообщения без UUID.
+Для существующей схемы PostgreSQL подготовлен `babich-app/src/main/resources/db/manual/chat-message-attempt.sql`.
+Скрипт применяется отдельно от запуска приложения.
+
+Первичная запись публикуется в топик комнаты и запускает обновление непрочитанного.
+При повторе контроллер возвращает сохранённый DTO в личную очередь
+`/user/queue/chat-acks.{characterId}`. Подписка проверяет владельца персонажа.
+История содержит тот же UUID. У удалённого сообщения в подтверждении
+`isDeleted=true` и пустое содержимое. События DELETE публикуются после коммита,
+в том числе при пакетном удалении.
 
 ## 3. Что осознанно осталось вне слайса
 
