@@ -22,6 +22,7 @@ React Native + Expo в `babich-frontend` для iOS, Android и React Native Web
 | **Команды** | [`commands.md`](commands.md) | AI (актуализирует) | Сборка/запуск backend, frontend, Docker |
 | **Архив старого фронтенда** | [frontend-old](frontend-old/) | AI | Снятые в архив документы старого клиента |
 | **React Native + Expo** | [Статус миграции](migrations/MIGRATION_STATUS.md) | AI | Реализация и приёмка этапов миграции клиента BabichChat |
+| **Город, карта и общение** | [План миграции Spring и Expo](migrations/city-map/README.md) | AI | Последовательные этапы, зависимости и приёмка на телефоне |
 
 ## Архитектурные заметки (AI, "как реализовано")
 
