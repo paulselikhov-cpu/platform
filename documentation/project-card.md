@@ -42,6 +42,7 @@ React Native + Expo в `babich-frontend` для iOS, Android и React Native Web
 | Слайс «чат комнаты» (сообщения, непрочитанное, присутствие) | [`backend/chat/chat-room-module-layers.md`](backend/chat/chat-room-module-layers.md) |
 
 | Presence-архитектура | [`backend/presence/online-tracking.md`](backend/presence/online-tracking.md) |
+| Публичные профили, дружба и посетители | [`backend/presence/social-directory.md`](backend/presence/social-directory.md) |
 | Ранняя подписка на WS-топики | [`backend/websocket/early-topic-subscription.md`](backend/websocket/early-topic-subscription.md) |
 | Stomp/Chat сервисы | [`backend/websocket/stomp-and-chat-service.md`](backend/websocket/stomp-and-chat-service.md) |
 | Отказ WS-CONNECT по аутентификации (401 в STOMP-ERROR) | [`backend/websocket/ws-connect-auth-failure.md`](backend/websocket/ws-connect-auth-failure.md) |
