@@ -39,6 +39,10 @@ REST и STOMP принимают узкий интерфейс сессии из
 сессию. Heartbeat `/app/presence.heartbeat` отправляется каждые 10 секунд
 только через действующее соединение.
 
+Сессия присутствия, отправка сообщений и команды карты получают UUID v4 из
+`shared/uuid`. В браузере модуль использует `getRandomValues`, доступный и на
+локальном HTTP по IP. На iOS и Android используется `expo-crypto.randomUUID`.
+
 В браузерном Expo dev server при отсутствии `EXPO_PUBLIC_API_URL` и
 `EXPO_PUBLIC_WS_URL` API и WebSocket используют origin текущего хоста на порту
 8080, а не порт Metro. В production web без явных адресов используется origin
