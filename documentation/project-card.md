@@ -6,7 +6,7 @@
 
 **Текущая реализация:** Java (Spring) backend и PostgreSQL, целевой клиент
 React Native + Expo в `babich-frontend` для iOS, Android и React Native Web.
-Клиент содержит онбординг, карту, личные диалоги, город, профиль, чат комнаты и офлайн-демо.
+Клиент содержит онбординг, карту, личные диалоги, город, профиль и чат комнаты.
 
 ---
 
@@ -28,7 +28,7 @@ React Native + Expo в `babich-frontend` для iOS, Android и React Native Web
 
 | Тема | Файл |
 |------|------|
-| Expo-клиент, сессия, HTTP/STOMP, навигация каталога и настройки | [`frontend/expo-foundation.md`](frontend/expo-foundation.md) |
+| Expo-клиент, сессия, HTTP/STOMP, навигация и настройки | [`frontend/expo-foundation.md`](frontend/expo-foundation.md) |
 | Общие кошельки персонажей и локаций: владельцы, типы и блокировки баланса | [`backend/economy/wallet-model.md`](backend/economy/wallet-model.md) |
 | Event-driven архитектура (концепция и паттерны) | [`backend/event/babichchat-event.md`](backend/event/babichchat-event.md) |
 | Как пользоваться event-архитектурой (инструкция) | [`backend/event/how-to-use-event.md`](backend/event/how-to-use-event.md) — ментальная модель, рецепт нового сценария, DoD |
