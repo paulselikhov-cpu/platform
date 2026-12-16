@@ -4,9 +4,9 @@
 Жители общаются в текстовых локациях, зарабатывают монеты, прокачивают персонажа,
 создают бизнес, вступают в группировки.
 
-**Текущая реализация:** Java (Spring) backend, PostgreSQL и Redis, целевой клиент
+**Текущая реализация:** Java (Spring) backend и PostgreSQL, целевой клиент
 React Native + Expo в `babich-frontend` для iOS, Android и React Native Web.
-Клиент содержит онбординг, игровые вкладки, чат комнаты и офлайн-демо.
+Клиент содержит онбординг, карту, личные диалоги, город, профиль, чат комнаты и офлайн-демо.
 
 ---
 
@@ -48,11 +48,11 @@ React Native + Expo в `babich-frontend` для iOS, Android и React Native Web
 | Stomp/Chat сервисы | [`backend/websocket/stomp-and-chat-service.md`](backend/websocket/stomp-and-chat-service.md) |
 | Отказ WS-CONNECT по аутентификации (401 в STOMP-ERROR) | [`backend/websocket/ws-connect-auth-failure.md`](backend/websocket/ws-connect-auth-failure.md) |
 | Целевой масштаб 100k+ и Redis; этапы R1–R5 | [`backend/realtime/scale-targets-and-redis.md`](backend/realtime/scale-targets-and-redis.md) |
-| Районы, системные локации и civicRole | [`backend/world/districts-and-public-locations.md`](backend/world/districts-and-public-locations.md) |
+| Города, системные локации и civicRole | [`backend/world/cities-and-public-locations.md`](backend/world/districts-and-public-locations.md) |
 | Реактивное обновление персонажа (character-updated push) | [`backend/reactive-character-updates.md`](backend/reactive-character-updates.md) |
 | Модуль заявок: ядро процесса и исполнители | [`backend/application/application-module-layers.md`](backend/application/application-module-layers.md) |
 | Границы модулей: двухплоскостная проверка (байткод Modulith + исходники) | [`backend/modules/module-boundaries.md`](backend/modules/module-boundaries.md) |
 | Выборы мэра: условия, API и обработка результата | [`scenarios/2. the-first-election.md`](scenarios/2.%20the-first-election.md) |
-| Двигатель района: 24-часовая активность, ежедневные действия и новости | [`scenarios/5. mayor district engine.md`](scenarios/5.%20mayor%20district%20engine.md) |
-| Покупка магазина и склада мэром, налоги и выдача хлеба | [`scenarios/6. district expansion.md`](scenarios/6.%20district%20expansion.md) |
-| Архитектура прогрессии района, активности, новостей и экономики инфраструктуры | [`backend/world/mayor-district-engine.md`](backend/world/mayor-district-engine.md) |
+| Двигатель города: 24-часовая активность, ежедневные действия и новости | [`scenarios/5. mayor city engine.md`](scenarios/5.%20mayor%20district%20engine.md) |
+| Покупка магазина и склада мэром, налоги и выдача хлеба | [`scenarios/6. city expansion.md`](scenarios/6.%20district%20expansion.md) |
+| Архитектура прогрессии города, активности, новостей и экономики инфраструктуры | [`backend/world/mayor-city-engine.md`](backend/world/mayor-district-engine.md) |

@@ -19,6 +19,18 @@ services:
       - "6379:6379"
     restart: unless-stopped
 
+  rabbitmq:
+    image: rabbitmq:4
+    profiles: [cluster]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${BABICH_REALTIME_RELAY_USERNAME:-babich}
+      RABBITMQ_DEFAULT_PASS: ${BABICH_REALTIME_RELAY_PASSWORD:-babich-local}
+      RABBITMQ_DEFAULT_VHOST: ${BABICH_REALTIME_RELAY_VIRTUAL_HOST:-/}
+    ports:
+      - "127.0.0.1:61613:61613"
+    volumes:
+      - ./runners/rabbitmq-enabled-plugins:/etc/rabbitmq/enabled_plugins:ro
+
   nginx:
     image: nginx:alpine
     container_name: babich-nginx

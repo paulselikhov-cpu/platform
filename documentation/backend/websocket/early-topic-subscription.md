@@ -22,7 +22,7 @@ sequenceDiagram
     participant Svc as ChatWebSocketService
     participant WS as STOMP Client
 
-    App->>Svc: topic('/user/queue/notifications')
+    App->>Svc: topic('/user/exchange/amq.direct/notifications')
     Note over Svc: this.client === null
     loop каждые 300мс
         Svc->>Svc: trySubscribe()
@@ -54,7 +54,7 @@ sequenceDiagram
     participant WS as STOMP Client
     participant Room as connect(location, room)
 
-    App->>Svc: topic('/user/queue/notifications')
+    App->>Svc: topic('/user/exchange/amq.direct/notifications')
     Svc->>Ensure: ensureClient()
     Ensure->>WS: new Client(...) + activate()
     Note over Svc: trySubscribe() ретраит,<br/>пока client.connected === true
@@ -174,7 +174,7 @@ topic<T>(topic: string): Observable<T> {
 
 | Сценарий | Поведение после доработки |
 |---|---|
-| Юзер сразу вызывает `topic('/user/queue/notifications')`, ни разу не заходя в комнату | `ensureClient()` создаёт и активирует сокет; `trySubscribe` дожидается `onConnect` и подписывается |
+| Юзер сразу вызывает `topic('/user/exchange/amq.direct/notifications')`, ни разу не заходя в комнату | `ensureClient()` создаёт и активирует сокет; `trySubscribe` дожидается `onConnect` и подписывается |
 | Юзер сразу заходит в комнату через `connect(locationId, roomId)` | Как и раньше — сокет создаётся через `ensureClient()`, происходит `subscribeToRoom` + `notifyJoin` |
 | Сначала `topic()`, потом `connect()` | Сокет уже создан и, возможно, уже подключён → `connect()` увидит `this.client?.active === true` и вызовет `switchRoom(...)`, переиспользуя то же соединение |
 | Сначала `connect()`, потом сторонний `topic()` (например, для presence) | `ensureClient()` увидит, что `this.client` уже существует, и ничего не пересоздаст |

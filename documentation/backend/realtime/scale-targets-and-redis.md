@@ -14,15 +14,45 @@
 |---|---|
 | Web-стек | Spring Boot 4.0.7, `spring-boot-starter-webmvc` (Tomcat, блокирующая модель) |
 | Realtime | STOMP over WebSocket (`spring-boot-starter-websocket`), эндпоинт `/ws` |
-| Брокер | `enableSimpleBroker("/topic", "/queue")` — встроенный брокер **в памяти одной JVM** (`WebSocketConfig`) |
+| Брокер | По умолчанию SimpleBroker. При включённом relay `WebSocketConfig` использует общий RabbitMQ со STOMP-плагином. |
 | Fan-out | `SimpMessagingTemplate.convertAndSend / convertAndSendToUser` — `MessageService`, `UnreadService`, `PresenceService`, `NotificationEventListener` |
-| Presence | PostgreSQL (`CharacterPresenceRepository`), периодическая очистка через TickHandler |
+| Presence | Общие временные таблицы PostgreSQL `app_presence` и `character_presence`, периодическая очистка через TickHandler. |
 | События | Spring Modulith `events-jpa` — персистентный registry (`event_publication`) в PostgreSQL |
-| Redis | **Не подключён**: нет зависимости в `pom.xml`, нет контейнера в `docker-compose` (заявлен в стеке `project-card.md` и в `concept.md` §9 как TTL-хранилище — это план) |
+| Redis | Compose содержит Redis. Код присутствия и комнатных счётчиков работает через PostgreSQL. |
 | Heartbeat | STOMP 10s/10s, `ThreadPoolTaskScheduler` с пулом = 1 (`WebSocketConfig`) |
 | HTTP | nginx (reverse proxy, `docker-compose`) перед приложением |
 
 ---
+
+## Многосерверный тестовый контур
+
+Тестовый мир создаётся один раз в общей БД. Для первого запуска используется
+обычная инициализация. Остальные узлы и все последующие запуски этого стенда
+используют Spring-профиль `cluster-peer`. Он проверяет схему и не выполняет
+`data.sql` и dev-инициализатор. Узлы используют один JWT-секрет и один
+UUID мира из общей БД. Каждый тестовый мир использует отдельную БД и
+отдельный RabbitMQ vhost.
+
+Для RabbitMQ в Compose есть профиль `cluster` с включённым `rabbitmq_stomp`.
+Зависимость транспорта Reactor Netty включается Maven-профилем
+`stomp-relay`. Relay на обоих узлах включается через
+`BABICH_REALTIME_RELAY_ENABLED=true`. Настройки подключения передаются через
+`BABICH_REALTIME_RELAY_HOST`, `BABICH_REALTIME_RELAY_PORT`,
+`BABICH_REALTIME_RELAY_VIRTUAL_HOST`, `BABICH_REALTIME_RELAY_USERNAME`
+и `BABICH_REALTIME_RELAY_PASSWORD`. Брокерский порт Compose доступен с
+локального хоста.
+
+Личные подписки используют `/user/exchange/amq.direct/…` с временной очередью
+RabbitMQ на подписку. Spring маршрутизирует получателя через общий реестр
+сессий и внутреннюю пересылку неразрешённых адресатов. Клиенты подписываются
+на разрешённые адреса и публикуют через `/app/…`. Исходящий перехватчик
+проверяет действующий визит перед доставкой комнаты и списка посетителей.
+После восстановления связи Expo догружает историю по курсору и перечитывает
+социальный снимок и карту.
+
+[Spring STOMP broker relay](https://docs.spring.io/spring-framework/reference/web/websocket/stomp/handle-broker-relay-configure.html)
+· [Личные адресаты Spring](https://docs.spring.io/spring-framework/reference/web/websocket/stomp/user-destination.html)
+· [RabbitMQ STOMP](https://www.rabbitmq.com/docs/stomp)
 
 ## Узкие места этой схемы при 100k+
 
@@ -51,7 +81,7 @@
    даёт горизонтальное масштабирование.
 2. **Presence, online-счётчики, unread-счётчики — в Redis** (сейчас в PostgreSQL).
    Контракт для клиента не меняется: те же WS-топики (`/topic/location.{id}.presence`,
-   `/topic/locations.presence-counts`) и те же REST-эндпоинты.
+   `/topic/location.{locationId}.presence-counts`) и те же REST-эндпоинты.
 3. **Кулдауны / энергия / квоты — Redis TTL** (заложено в `concept.md` §9) —
    реализуется тем же подключением Redis, что и п.2.
 4. **Горизонтальное масштабирование:** несколько инстансов `babich-app` за nginx;
@@ -68,7 +98,7 @@
 | Этап | Что | Статус |
 |---|---|---|
 | R1 | Контейнер Redis в `docker-compose.yml` (порт 6379) | ✅ 2026-09-11 |
-| R2 | STOMP Broker Relay (RabbitMQ/Artemis) вместо SimpleBroker | ❌ Не начат |
+| R2 | STOMP Broker Relay (RabbitMQ/Artemis) вместо SimpleBroker | 🟡 Код relay доступен, многосерверная приёмка открыта |
 | R3 | Presence / online-счётчики / unread → Redis | ❌ Не начат |
 | R4 | Прод-конфиг: `show-sql: false`, `ddl-auto` → миграции, пул HikariCP, индексы горячих запросов | ❌ Не начат |
 | R5 | (опционально, по профилированию) WebFlux/Netty | ❌ Не начат |
