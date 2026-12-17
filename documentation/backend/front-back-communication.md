@@ -1,23 +1,13 @@
-# Шпаргалка: взаимодействие фронта и бэка
+# HTTP и STOMP BabichChat
 
-> Справочник по актуальной кодовой базе (факты, "как реализовано").
-> Фронт: `babich-frontend` (React Native + Expo). Бэк: `babich-app` (Spring).
-> Два канала связи: **REST (HTTP)** и **WebSocket (STOMP)**.
->
-> Транспортные детали:
-> - Базовый путь REST — `/api/...`; WebSocket — `wss://<host>/ws` (см. `StompConnectionService`).
-> - Подключение к WS идёт с `Authorization: Bearer <token>`.
-> - Heartbeat WS — фронт шлёт `/app/presence.heartbeat` каждые 10 сек.
+Серверные входы находятся в `babich-app`. Клиентские пути `features/...` и
+`layout/...` в таблицах относятся к Angular в `platform-ui`. Код Expo ищи по
+пути запроса или топику в `babich-frontend/src`. [Устройство Expo](../frontend/expo-foundation.md#сессия-и-сеть)
 
----
+- REST: [сессия](#11-аутентификация-и-сессия) · [персонажи](#13-персонажи-chatuser) · [город](#14-города-и-системные-локации) · [карта и визиты](#15-карта-визиты-и-локации) · [присутствие](#16-участники-локации-присутствие-rest-непрочитанное) · [история чата](#17-сообщения-http--история-и-удаление) · [экономика](#19-экономика-и-гражданские-заявки) · [выборы](#110-выборы) · [магазин](#4-магазин)
+- STOMP: [соединение](#20-соединение-и-инфраструктура) · [комнаты](#21-чат-сообщения-комнаты) · [присутствие](#22-присутствие-presence) · [непрочитанные](#23-непрочитанные-unread) · [уведомления](#24-уведомления) · [карта и личное общение](#25-карта-дружба-и-личные-диалоги)
 
 ## 1. Методы, которые фронт вызывает на бэке
-
-Легенда колонок:
-1. **Метод фронта** — сервис или хук клиента, который вызывает UI.
-2. **Где вызывается** — файлы фронта в `babich-frontend/src`.
-3. **Ручка на бэке** — HTTP-метод + путь, контроллер.
-4. **Что делает** — краткая суть.
 
 ### 1.1. Аутентификация и сессия
 
@@ -61,8 +51,8 @@
 | `districtService.getAllCities()` | `features/city-select/city-select.ts`; `features/sidebar/sidebar/sidebar.ts` | `GET /api/cities`, `CityController.getAllCities` | Список всех городов. |
 | `districtService.getCityById(id, characterId?)` | `layout/mobile/chat-mobile/chat-mobile.ts` | `GET /api/cities/{id}`, `CityController.getCityById` | Мобильная шапка запрашивает имя города. Для списка открытых системных локаций своего города нужен query-параметр `characterId`. |
 | `districtService.getSystemLocations(cityId)` | `shared/components/modals/city-info-modal/city-info-modal.ts` | `GET /api/cities/{id}/system-locations`, `CityController.getSystemLocations` | Системные локации города (мэрия, площадь Ленина и т.д.). |
-| `districtService.getSettings(cityId)` | `shared/menu/city-settings-menu/city-settings-menu.ts` | `GET /api/cities/{cityId}/settings`, `DistrictSettingsController.getSettings` | Настройки города (админ-панель, ADMIN/MODERATOR). |
-| `districtService.updateSettings(cityId, body)` | `shared/menu/city-settings-menu/city-settings-menu.ts` | `PUT /api/cities/{cityId}/settings`, `DistrictSettingsController.updateSettings` | Обновить настройки города (ADMIN/MODERATOR). |
+| `districtService.getSettings(cityId)` | `shared/menu/city-settings-menu/city-settings-menu.ts` | `GET /api/cities/{cityId}/settings`, `CitySettingsController.getSettings` | Настройки города (админ-панель, ADMIN/MODERATOR). |
+| `districtService.updateSettings(cityId, body)` | `shared/menu/city-settings-menu/city-settings-menu.ts` | `PUT /api/cities/{cityId}/settings`, `CitySettingsController.updateSettings` | Обновить настройки города (ADMIN/MODERATOR). |
 | `districtSystemLocationService.getOverview(cityId)` | Управление системными локациями города | `GET /api/cities/{cityId}/system-locations/management` | Состояние всех системных локаций, правила открытия и ответственные; персонаж должен быть из города. |
 | `districtSystemLocationService.open(cityId, locationCode)` | Управление городом | `POST /api/cities/{cityId}/system-locations/management/{locationCode}/open` | Открывает настраиваемую системную локацию действующим мэром; проверяет уровень и атомарно списывает стоимость из казны. Сейчас настроены магазин и склад. |
 | `districtSystemLocationService.assignDirector(cityId, locationCode, characterId)` | Управление магазином или складом | `PUT /api/cities/{cityId}/system-locations/management/{locationCode}/director` | Назначить директора; мэр или текущий ответственный выбирает жителя того же города. |
@@ -76,6 +66,8 @@
 | `cityNewsService.getNews(cityId)` | `shared/components/city-news-feed/city-news-feed.ts` | `GET /api/cities/{cityId}/news`, `CityNewsController.getCityNews` | Последние 50 новостей с именем и civicRole автора на момент публикации; читать может только персонаж указанного города. |
 
 ### 1.5. Карта, визиты и локации
+
+[Модель карты и перемещения](world/city-map.md)
 
 Expo загружает `GET /api/map?characterId=…`. При наличии снимка передаёт
 `layoutVersion` и `revisions` в формате `зона:ревизия` через запятую. Ответ
@@ -92,6 +84,13 @@ Expo загружает `GET /api/map?characterId=…`. При наличии с
 Для управления используются `PUT /api/locations/{locationId}/director` (имя или null),
 `/employee` (имя и employed) и `/settings` (объект `privacy` с флагами приватности по ID всех комнат).
 Все три требуют characterId и активный визит.
+
+Адресный поиск использует `GET /api/places/search`, а переход по коду локации —
+`GET /api/places/by-location/{code}`. Приглашение принимается через
+`POST /api/places/invitations`. Предложения адреса доступны через
+`GET /api/places/{placeId}/offers`, покупка — через `POST /api/purchases`.
+Управление домом использует `GET /api/places/{placeId}/building` и
+`PUT /api/places/{placeId}/units/{unitId}`.
 
 Каталоговые запросы ниже использует Angular-клиент в `platform-ui`.
 

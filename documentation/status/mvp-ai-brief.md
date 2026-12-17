@@ -1,197 +1,23 @@
-# Системная модель — карта кода BabichChat
+# Карта кода BabichChat
 
-> Файл про **факты**: что реально есть в коде (babich-app, Spring Boot) и где искать.
-> При изменении сущностей/модулей — актуализировать соответствующие разделы.
-> Намерение и игровые механики — в [`vision/concept.md`](../vision/concept.md).
+## Границы
 
-## Структура backend
+- Spring: `babich-app/src/main/java/com/platform`. `auth` отвечает за аккаунт, JWT и мир. `chat/domain` хранит сущности и порты, `chat/engines` — общие движки, `chat/features` — прикладные механики и подписчики. [Правила зависимостей](../backend/modules/module-boundaries.md)
+- Expo: `babich-frontend/src`. `app` подключает маршруты, `bootstrap` связывает модули и провайдеры. `game` содержит игровые функции, `chat` — комнату и общий интерфейс переписки, `direct` — личные диалоги. [Клиентская модель](../frontend/expo-foundation.md)
+- `User` — аккаунт, `ChatUser` — один персонаж аккаунта в городе. `LocationUser` хранит постоянное членство и локальную роль, визит хранится отдельно. Идентификатор персонажа в запросе проверяется на принадлежность аккаунту, доступ к игровым данным ограничен городом.
 
-```
-com/platform/
-├── auth/                       # User, JWT, Spring Security (не игровая логика)
-└── chat/
-    ├── config/                 # GlobalExceptionHandler
-    ├── domain/                 # 1: онтология мира (фундамент)
-    │   ├── chatUser/           # ChatUser (персонаж), EnergyService, ChatUserService
-    │   ├── city/           # City, DistrictSettings
-    │   ├── location/           # Location, LocationUser, шаблоны локаций, порты
-    │   ├── room/               # Room, статусы прочтения, порты чистки
-    │   └── wallet/             # Wallet, WalletType, WalletRepository
-    ├── engines/                # 2: универсальные платформенные движки
-    │   ├── application/        # ядро процесса заявки (Application, HandlerRegistry)
-    │   │                       # (см. ../backend/application/application-module-layers.md)
-    │   ├── chatRoom/           # сообщения, непрочитанное, сессии приложения и проекция активных визитов
-    │   │                       # (см. ../backend/chat/chat-room-module-layers.md)
-    │   ├── domainEvent/        # ядро событий: DomainEvent, EventType, ScopeType, events/, DomainEventPublisher
-    │   │                       # (см. ../backend/event/domain-event-module-layers.md)
-    │   ├── economy/            # CoinService — единая точка изменений монет/XP + адаптер оплаты локаций
-    │   ├── notification/       # Notification: хранение + REST
-    │   ├── poll/               # Poll/PollCandidate/PollVote, PollResultDispatcher
-    │   ├── scheduledCheck/     # SchedulerGateway + ScheduledCheck (таймеры, тики)
-    │   ├── transactionLog/     # TransactionLog + enum CoinUpdateReason (аудит)
-    │   └── webSocket/          # инфраструктура STOMP/WS (WebSocketConfig, JwtChannelInterceptor)
-    └── features/               # 3: прикладные сценарии и игровые механики
-        ├── application/        # исполнители заявок (стратегии) + REST мэрии
-        ├── domainEvent/        # подписчики на события — доставка (нотификации, WS, аудит)
-        ├── cityNews/        # отдельная feature новостей города и REST-ленты
-        ├── systemLocation/      # открытие системных локаций и назначение директоров
-        ├── gang/               # минимальная сущность Gang (без модели участников)
-        ├── mayorEngine/        # шаблоны уровней/заданий и прогресс города
-        ├── mayorElection/      # ElectionService, ElectionResult + REST выборов
-        ├── shop/               # каталог, склад, инвентарь, покупка и REST `/api/shops`
-        ├── social/             # дружба, заявки, разрешённые статусы и посетители
-        ├── direct/             # личные диалоги, история, отправка и отметки прочтения
-        ├── transactionAudit/  # админский журнал изменений баланса города
-        └── work/               # WorkService (тап-фарм)
-```
+## Точки входа в Spring
 
-## Ключевые факты по персонажу и экономике
+В таблице пути относительны к `com/platform/chat`. REST-контроллер или обработчик STOMP задаёт входной контракт. Сервис задаёт правила, транзакции и проверку доступа.
 
-- Публичный профиль персонажа возвращается отдельным DTO в пределах города.
-  Дружба привязана к упорядоченной паре персонажей и требует принятия заявки.
-  Состояние отдаётся отдельными страницами для заявок, друзей и посетителей.
-  [Контракты и границы доступа](../backend/presence/social-directory.md).
+| Зона | Пакеты | Подробности |
+|---|---|---|
+| Карта и недвижимость | `domain/worldMap`, `features/{worldMap,worldTravel,worldPurchase}` | [Адреса и визиты](../backend/world/city-map.md) |
+| Локации и комнаты | `domain/{location,room,city}`, `features/systemLocation` | [Роли и открытие](../backend/world/districts-and-public-locations.md) · [Маршрут комнаты](../backend/chat/location-room-routing.md) · [Действия локации](../backend/chat/location-feature.md) |
+| Комнатный чат | `engines/{chatRoom,webSocket}` | [Слои](../backend/chat/chat-room-module-layers.md) · [Read status](../backend/chat/read-status.md) · [Подписки](../backend/websocket/early-topic-subscription.md) |
+| Присутствие и общение | `engines/chatRoom`, `features/{social,direct}` | [Онлайн](../backend/presence/online-tracking.md) · [Профили и дружба](../backend/presence/social-directory.md) · [Диалоги](../backend/chat/direct-messages.md) |
+| Персонаж и экономика | `domain/{chatUser,wallet}`, `engines/{economy,transactionLog}`, `features/{work,shop,transactionAudit}` | [Кошельки](../backend/economy/wallet-model.md) · [Покупка еды](../backend/shop/purchase-transaction.md) · [Обновления профиля](../backend/reactive-character-updates.md) |
+| Мэрия | `engines/{poll,application,scheduledCheck}`, `features/{mayorElection,mayorEngine,application,cityNews}` | [Выборы](../scenarios/2.%20the-first-election.md) · [Заявки](../backend/application/application-module-layers.md) · [Прогресс города](../backend/world/mayor-district-engine.md) |
+| События и доставка | `engines/{domainEvent,notification,webSocket}`, `features/domainEvent` | [Ядро и подписчики](../backend/event/domain-event-module-layers.md) · [Подключение сценария](../backend/event/how-to-use-event.md) · [STOMP-аутентификация](../backend/websocket/ws-connect-auth-failure.md) |
 
-- Личные диалоги доступны из друзей и профиля друга. Сервер хранит историю
-  и отдельные отметки прочтения обоих участников. Expo дочитывает сообщения
-  по сигналам личной очереди и после восстановления связи. Разрыв дружбы
-  закрывает отправку и сохраняет историю. Ответы ссылаются на сообщение своего
-  диалога, пересылки создают копии в целевом диалоге, а удаление сохраняет
-  позицию сообщения в серверных курсорах. [Личные диалоги](../backend/chat/direct-messages.md).
-
-- **ChatUser** (персонаж, один на город у User) ссылается на `Wallet` типа
-  `USER_WALLET` через `wallet_id`; XP и другие игровые характеристики остаются
-  на `ChatUser`. Баланс хранится только в `Wallet`.
-  `Location` также ссылается на `Wallet` типа `LOCATION_WALLET`.
-  `Wallet` хранит `id`, `balance` и `wallet_type`.
-  `ChatUser` также несёт: `xpUser`,
-  `xpGang`, `energy` + `energyLastUpdated`,
-  `profession` (enum, по умолчанию DVORNIK), `civicRole` (enum CivicRole:
-  MAYOR, CITIZEN по умолчанию, BUSINESSMAN), `passportId`, `cityId`.
-  Глобальная роль `ChatRole` по умолчанию USER.
-- **Экономика**: все начисления через `CoinService` (`giveCoins`/`takeCoins`/`giveXp`,
-  reason-enum `CoinUpdateReason` в ядре аудита) → блокирует и меняет
-  `Wallet` персонажа, затем публикует событие `CoinsChangedEvent`/
-  `XpChangedEvent` из ядра событий → `TransactionLogEventListener` пишет аудит
-  в `TransactionLog`. API продолжает возвращать баланс персонажа как `coinBalance`.
-- **Магазин**: `chat.features.shop` хранит общий каталог `CatalogItem` с
-  типовыми деталями `Food`, остатки `LocationItem` и инвентарь `UserItem`.
-  Кошелёк магазина — общий `Wallet` типа `LOCATION_WALLET`.
-  `LocationItem` и `UserItem` ссылаются на `CatalogItem`;
-  `CatalogItem` использует JPA `JOINED`-наследование, у `Food` отдельная
-  таблица характеристик с общим PK/FK каталога.
-  `ShopService.purchase` блокирует строки склада, списывает монеты через
-  `CoinService` и в одной транзакции обновляет склад, инвентарь и кошелёк;
-  после покупки публикует `ItemPurchasedEvent` и `CharacterUpdatedEvent`.
-  Состояние доступности системных локаций хранится в `Location.isOpen`, время
-  открытия — в `Location.openedAt`; отдельной сущности покупки нет. Мэрия,
-  Площадь Ленина и магазин R1-05 открыты изначально. Склад мэр открывает
-  за казну города (по умолчанию 5000 монет со второго уровня). Полиция, тюрьма, банк и рынок недвижимости пока
-  закрыты без настроенных правил открытия. В SYSTEM и BUSINESS владелец сохраняет OWNER при
-  назначении DIRECTOR. При отсутствии назначенного директора владелец выполняет
-  его обязанности. Директор назначает EMPLOYEE. В DEFAULT есть OWNER и ROOMMATE.
-  В доме Unit ссылается на Building напрямую, вход в локацию выполняется с улицы.
-  Каталог и стартовые остатки засеиваются
-  в `data.sql`. Expo получает товары через /api/shops/{locationId}/items.
-  Корзина живёт в состоянии текущего посещения, итог покупки рассчитывает сервер. `GET /api/shops/inventory` возвращает предметы персонажа;
-  `POST /api/shops/inventory/{catalogItemId}/use` атомарно использует одну
-  единицу еды, возвращает фактически восстановленную и текущую энергию и
-  публикует `CharacterUpdatedEvent`. Использование недоступно при полной
-  энергии, предмет в таком случае не списывается. Инвентарь доступен в профиле и магазине.
-  Смена дворника в профиле вызывает POST /api/work/dvornik. Администраторский модуль
-  `chat.features.transactionAudit` предоставляет `GET
-  /api/cities/{cityId}/transactions`: постраничный журнал изменений
-  монет/XP персонажей города с фильтрами по датам, персонажу/аккаунту,
-  ресурсу, причине, направлению и ID связанной сущности. Аудит хранит
-  изменение баланса персонажа, а не универсальные стороны перевода.
-- **Энергия**: `EnergyService`, вычисление регенерации от `energyLastUpdated`;
-  восстановление и списание блокируют строку `ChatUser`, чтобы конкурентные
-  изменения энергии не теряли обновления.
-  Redis пока не подключён (план — см. ../backend/realtime/scale-targets-and-redis.md).
-- **Уровень**: `PersonLevel` — enum с XP-порогами (`PersonLevel.fromXp`),
-  сервис `PersonLevelService` (гейты: `hasMinLevel`, порог следующего уровня для UI).
-  Сейчас заданы пять уровней с порогами 0, 200, 600, 1500 и 3500 XP; отдельной
-  таблицы уровней или конфигурируемых шаблонов нет.
-- **Прогресс локации**: XP хранится в `locations.xp_location`, уровень вычисляется через
-  `LocationLevel` по тем же порогам, что и у персонажа; отдельная таблица уровня не нужна.
-  `LocationResponse` отдаёт XP, уровень, порог следующего уровня и изображение шаблона.
-  `LocationResponse` также отдаёт баланс кошелька; таблица локаций администратора
-  показывает его с возможностью редактирования баланса и XP для ADMIN.
-  В настройках города ADMIN может просматривать локации и задавать их XP;
-  автоматическое начисление XP локациям пока не реализовано.
-- **Заявки**: ядро процесса — `chat.engines.application` (`Application`,
-  `ApplicationType`, `ApplicationStatus`, порт `ApplicationHandler`, решение
-  `ApplicationDecision`, реестр `ApplicationHandlerRegistry`, команды
-  `ApplicationService`, чтения `ApplicationQueryService`, DTO `ApplicationSummary`);
-  исполнители — `chat.features.application` (стратегия `RegisterPassport`
-  выдаёт паспорт через `ChatUserService`). Решение по заявке принимает директор мэрии,
-  ADMIN или MODERATOR.
-  При resolve публикуются `ApplicationResolvedEvent` (ядро) и
-  `CharacterUpdatedEvent` (стратегия, через решение) — см.
-  ../backend/application/application-module-layers.md.
-- **Выборы**: `ElectionService` → `PollService` → по истечении `endsAt`
-  `PollCloseCheckHandler` (через SchedulerGateway) → `PollResultDispatcher` →
-  `ElectionResult` назначает победителя мэром через `ChatUser.civicRole = MAYOR`
-  и устанавливает активность 100%. `City` хранит `cityXp`,
-  `cityLevel`, процент активности и время снимка; `features.mayorEngine` строит
-  состояние из шаблонов уровней, задач и циклов прогресса. Первый тип задач
-  учитывает обработанные директором мэрии заявки своего города. XP выдаётся за завершённое
-  задание, а ручное повышение требует XP-порог и выполнения обязательных задач.
-  Его цена берётся из шаблона следующего уровня и списывается из кошелька
-  системной локации мэрии в транзакции. Экран «Связь с системой» в мэрии
-  читает `GET /api/cities/{cityId}/mayor-engine`, а переход выполняет
-  `POST /api/cities/{cityId}/mayor-engine/level-up/{targetLevel}`.
-  Активность непрерывно снижается до нуля за 24 часа и отображается по
-  данным ответа сервера, обязательное поручение восстанавливает её до 100%.
-  Ежедневные действия «Собрать налоги», «Опубликовать новость» и «Выдать всем
-  жителям хлеба» дают городу 3 XP и до 2% активности (не выше 100%).
-  Магазинный налог переводит настроенную долю кассы в кошелёк мэрии; хлеб
-  выдаётся жителям города массовой вставкой/обновлением, кроме мэра.
-  Параметры экономики хранятся в `city_settings`. `MayorActivityExpired`
-  через `ScheduledCheck` снимает
-  бездействующего мэра и запускает выборы со свободными слотами кандидатов;
-  кандидат и голосующий должны принадлежать городу. `features.cityNews`
-  хранит ленту и обслуживает её чтение жителями своего города; публикация
-  инициируется мэром и в одной транзакции сохраняет новость и награду.
-  `data.sql` задаёт три уровня; налоговый источник полиции, преступность и
-  генерация новых уровней пока не реализованы.
-- **Фичи локаций**. Список доступных комнат открывается при входе. Режим фич
-  открывается кнопкой над картой и показывает разделы по роли персонажа.
-  Реестр `bootstrap/features` выбирает фичу и иконку по коду системной локации
-  или типу пользовательской локации. Видимость комнат управляется отдельно.
-  [Правила доступа к комнатам](../backend/world/districts-and-public-locations.md).
-
-## Что из концепции ещё НЕ реализовано
-
-В `features.gang` есть только минимальная сущность `Gang`; модели участников,
-ролей и игровых операций группировок нет. Не реализованы полиция (PoliceRecord),
-банк (Deposit), Charter, PostRank, квоты и рынок недвижимости.
-
-Также не реализованы `criminal_level` города, найм сотрудников, реальный сбор
-налогов с полиции, правила открытия остальных системных локаций и шаблоны
-расширяемой прогрессии персонажа. Для города настроены три шаблона
-уровня и один тип задач; автоматическое создание новых шаблонов не реализовано.
-Текущие уровни персонажа и локации ограничены пятью значениями enum.
-Общего механизма переводов между кошельками персонажей и локаций нет: реализованы
-отдельные операции экономики и зачисление выручки системному магазину при покупке.
-Целевое направление описано в [`vision/concept.md`](../vision/concept.md).
-
-## Приоритет источников истины
-
-1. Код
-2. `vision/concept.md` (намерение, пишет человек)
-3. Этот файл и `../backend/*` (факты, пишет AI — при расхождении править документ)
-
-
-## Карта, визит и доставка
-
-`features/worldMap` возвращает геометрию по версии и изменившиеся секторы по
-ревизиям. Ревизия отражает доступность адресов для активного персонажа.
-`features/worldTravel` хранит физическую позицию, подтверждает завершение
-маршрута и проверяет визит при входе. `features/worldPurchase`
-управляет покупкой участков, зданий и помещений.
-
-Игровые вкладки Expo — «Карта», «Чаты», «Город», «Персонаж». Комнаты и локальные
-функции открываются в общем стеке. Дружбу и личные сообщения обслуживают
-`features/social` и `features/direct`. Heartbeat и проекция посетителей
-общие для узлов с одной PostgreSQL. Для внешнего RabbitMQ доступен STOMP relay.
+[HTTP и STOMP по темам](../backend/front-back-communication.md).

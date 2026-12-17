@@ -53,7 +53,7 @@ onPress?.({ id, amount });
 - **`type`** — что произошло (см. `EventType` ниже);
 - **`actorId`** — *кто* инициатор (может быть `null`, если событие системное, например закрытие по таймеру);
 - **`targetId`** — *кому* адресовано;
-- **`scopeType` / `scopeId`** — *где* это случилось (район, персонаж, парламент);
+- **`scopeType` / `scopeId`** — *где* это случилось (город, персонаж, парламент);
 - **`payload`** — *доп. данные* (карта «ключ→значение»), любые бизнес-данные, которые нужны подписчикам.
 
 Важно: событие **не хранится в БД как бизнес-сущность** — это транспортный
@@ -66,7 +66,7 @@ onPress?.({ id, amount });
 `POLL_CREATED`. Новое событие начинается с добавления значения сюда.
 
 ### 3.3. `ScopeType` — «где случилось» (`core/modules/domainEvent/enums/ScopeType.java`)
-`CHARACTER` (персонаж), `DISTRICT` (район), `PARLIAMENT`, `GANG`.
+`CHARACTER` (персонаж), `CITY` (город), `PARLIAMENT`, `GANG`.
 
 ### 3.4. `DomainEventPublisher` — «рупор» (`core/modules/domainEvent/service/DomainEventPublisher.java`)
 Единственная точка, через которую код *кричит* событие:
@@ -303,7 +303,7 @@ public void giveCoins(Long userId, long amount, CoinUpdateReason reason, Long re
    (`ChatUser.civicRole = MAYOR`) и **сам** публикует `PollClosedEvent`.
 3. `ElectionService` публикует `ElectionClosedEvent` (с именем победителя).
 4. `NotificationEventListener.onElectionClosed` ловит `ElectionClosedEvent`,
-   рассылает уведомление об избрании мэра жителям района + WS-пуш.
+   рассылает уведомление об избрании мэра жителям города и отправляет WS-пуш.
 
 
 ---

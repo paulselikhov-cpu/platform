@@ -36,7 +36,7 @@
 |---|---|---|
 | `DomainEvent` | ядро | конверт: `type`, `actorId`, `targetId`, `scopeType`, `scopeId`, `payload`; реестр подтипов `@JsonSubTypes`; хелпер чтения числового payload `longPayload` |
 | `EventType` | ядро | словарь «что произошло» (одно значение на факт) |
-| `ScopeType` | ядро | «где произошло»: `CHARACTER`, `DISTRICT`, `PARLIAMENT`, `GANG` |
+| `ScopeType` | ядро | «где произошло»: `CHARACTER`, `CITY`, `PARLIAMENT`, `GANG` |
 | `events/ApplicationResolvedEvent` | ядро | заявка решена (APPROVED/REJECTED) |
 | `events/CharacterUpdatedEvent` | ядро | персонаж изменился |
 | `events/CoinsChangedEvent`, `events/XpChangedEvent` | ядро | баланс монет / XP изменился |

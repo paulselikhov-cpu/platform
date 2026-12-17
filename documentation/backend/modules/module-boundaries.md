@@ -8,20 +8,20 @@
 
 | Слой | Знает про | Не знает про |
 |---|---|---|
-| `domain.*` (онтология мира: chatUser, location, room, district) | другие пакеты `domain.*`, узкие интерфейсы `auth` (`auth::userRepository`) | `engines`, `features` |
+| `domain.*` (онтология мира: chatUser, location, room, city, worldMap) | другие пакеты `domain.*`, узкие интерфейсы `auth` (`auth::userRepository`) | `engines`, `features` |
 | `engines.*` (движки: chatRoom, poll, economy, notification, application, webSocket, scheduledCheck, domainEvent, transactionLog) | `domain.*`, узкие интерфейсы `auth` (`auth::JwtService`) | `features` |
-| `features.*` (прикладные фичи: work, mayorElection, mayorEngine, application, districtNews, gang, domainEvent, shop, transactionAudit) | `domain.*`, `engines.*`, узкие интерфейсы `auth`; явно разрешённые named interfaces других features | — |
+| `features.*` (прикладные фичи: work, mayorElection, mayorEngine, application, cityNews, gang, domainEvent, shop, transactionAudit) | `domain.*`, `engines.*`, узкие интерфейсы `auth`; явно разрешённые named interfaces других features | — |
 
 `com.platform.auth` — отдельный модуль `type = CLOSED` (для него `allowedDependencies`
 управляет, куда модуль может обращаться сам; наружу он отдаёт только классы,
 помеченные `@NamedInterface`).
 
 Направленная зависимость объявляется в `package-info.java` целевого модуля, например
-`engines.poll` → `{"chat.domain.chatUser", "chat.domain.district", "chat.domain.location",
+`engines.poll` → `{"chat.domain.chatUser", "chat.domain.city", "chat.domain.location",
 "chat.engines.scheduledCheck", "chat.engines.domainEvent"}`.
 
 `features.mayorEngine` использует опубликованные интерфейсы
-`features.districtNews::dto` и `features.districtNews::service` для атомарной
+`features.cityNews::dto` и `features.cityNews::service` для атомарной
 публикации новости с ежедневной наградой; обратной зависимости нет.
 
 ## 2. Первая плоскость: байткод (Spring Modulith)
