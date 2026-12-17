@@ -88,7 +88,10 @@ Expo загружает `GET /api/map?characterId=…`. При наличии с
 `GET /api/position` восстанавливает физическую позицию. `POST /api/journeys/preview`
 рассчитывает путь, а `POST /api/journeys` фиксирует его. Команды
 `POST /api/visits/enter`, `/exit` и `/room` проверяют адрес, права и версию
-визита. Подъезд читает `GET /api/entrances/{entranceId}/locations`.
+визита. Дом выдаёт помещения через `GET /api/places/{placeId}/locations`.
+Для управления используются `PUT /api/locations/{locationId}/director` (имя или null),
+`/employee` (имя и employed) и `/settings` (объект `privacy` с флагами приватности по ID всех комнат).
+Все три требуют characterId и активный визит.
 
 Каталоговые запросы ниже использует Angular-клиент в `platform-ui`.
 
@@ -99,7 +102,7 @@ Expo загружает `GET /api/map?characterId=…`. При наличии с
 | `locationService.getTemplates()` | `features/location/create-location/create-location.ts` | `GET /api/location-templates`, `LocationTemplateController.getAllTemplates` | Шаблоны для создания локации. |
 | `purchase.offers`, `purchase.purchase` | Expo `bootstrap/CreateLocationRoute.tsx` | `GET /api/places/{placeId}/offers?characterId=&unitId=`, `POST /api/purchases?characterId=` | Предложения по участку или помещению. Команда покупки проверяет позицию, цену, баланс и доступность. |
 | `purchase.building`, `purchase.list` | Expo `bootstrap/ManagedBuildingRoute.tsx` | `GET /api/places/{placeId}/building?characterId=`, `PUT /api/places/{placeId}/units/{unitId}?characterId=` | Владелец дома просматривает и выставляет свободные помещения. |
-| `map.search`, `map.invite` | Expo `bootstrap/MapAddressSearchRoute.tsx` | `GET /api/places/search?characterId=&q=`, `POST /api/places/invitations?characterId=` | Поиск доступных адресов и принятие приглашения. Результат содержит участок, локацию и подъезд. |
+| `map.search`, `map.invite` | Expo `bootstrap/MapAddressSearchRoute.tsx` | `GET /api/places/search?characterId=&q=`, `POST /api/places/invitations?characterId=` | Поиск доступных адресов и принятие приглашения. Результат содержит участок и локацию. |
 | `locationService.joinLocation(inviteCode, characterId)` | `features/location/find-location/find-location.ts` | `POST /api/locations/join/{inviteCode}?characterId=`, `LocationController.joinLocation` | Вступить в локацию по invite-коду. |
 | `location.joinPublic(locationId, characterId)` | Серверный контракт членства | `POST /api/locations/{locationId}/join?characterId=`, `LocationController.joinPublicLocation` | Вступить в публичную пользовательскую локацию своего города. Контроллер проверяет владельца персонажа, сервис возвращает существующее или новое членство. |
 | `locationService.getRooms(locationId)` | `layout/desktop/chat-desktop/chat-desktop.ts` (`loadRooms`) | `GET /api/locations/{locationId}/rooms`, `LocationController.getRooms` | Список комнат локации при действующем визите. |
@@ -109,7 +112,7 @@ Expo загружает `GET /api/map?characterId=…`. При наличии с
 | `locationService.updateCityLocationXp(cityId, locationId, xpLocation)` | `shared/components/city-locations-table/city-locations-table.ts` | `PUT /api/locations/city/{cityId}/{locationId}/xp`, `LocationController.updateCityLocationXp` | Установить неотрицательный XP локации (только ADMIN; локация должна принадлежать указанному городу). |
 | `locationService.updateCityLocationWalletBalance(cityId, locationId, walletBalance)` | `shared/components/city-locations-table/city-locations-table.ts` | `PUT /api/locations/city/{cityId}/{locationId}/wallet-balance`, `LocationController.updateCityLocationWalletBalance` | Установить неотрицательный баланс кошелька локации (только ADMIN; локация должна принадлежать указанному городу, кошелёк блокируется на время транзакции). |
 | `locationService.leaveLocation(locationId, characterId)` | `features/sidebar/sidebar/sidebar.ts` | `DELETE /api/locations/{locationId}/leave?characterId=`, `LocationController.leaveLocation` | Покинуть локацию. |
-| `location.remove(locationId, characterId)` | Expo `bootstrap/GameLocationRoutes.tsx` | `DELETE /api/locations/{locationId}?characterId=`, `LocationController.deleteLocation` | Владелец удаляет локацию. Посетители возвращаются в подъезд или на улицу. |
+| `location.remove(locationId, characterId)` | Expo `bootstrap/GameLocationRoutes.tsx` | `DELETE /api/locations/{locationId}?characterId=`, `LocationController.deleteLocation` | Владелец удаляет локацию. Посетители возвращаются на улицу. |
 
 ### 1.6. Участники локации, присутствие (REST), непрочитанное
 
@@ -144,10 +147,10 @@ Expo загружает `GET /api/map?characterId=…`. При наличии с
 |---|---|---|---|
 | `workService.workAsDvornik()` | `features/economy/work-page/work-page.ts` | `POST /api/work/dvornik`, `WorkController.workAsDvornik` | Тап-фарм работы «дворник» (награда монетами/XP, кулдаун). |
 | `applicationService.registerPassport()` | `features/location-feature/city-hall/views/city-services-view/reception-menu/reception-menu.ts` | `POST /api/applications/register-passport`, `ApplicationController.registerPassport` | Подать заявку на паспорт (создаётся PENDING; дубль документа и вторая незакрытая заявка того же типа отклоняются). |
-| `applicationService.approveApplication(id)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/approve`, `ApplicationController.approveApplication` | Модерация: ADMIN, MODERATOR или мэр одобряет заявку; стратегия выдаёт паспорт. |
+| `applicationService.approveApplication(id)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/approve`, `ApplicationController.approveApplication` | Модерация: ADMIN, MODERATOR или директор мэрии одобряет заявку; стратегия выдаёт паспорт. |
 | `applicationService.rejectApplication(id, reason?)` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `POST /api/applications/{id}/reject?reason=`, `ApplicationController.rejectApplication` | Модерация: отклонить заявку с причиной (по умолчанию «Отклонено по решению сотрудника мэрии»). |
 | `applicationService.getMyApplications()` | не используется в UI | `GET /api/applications/my`, `ApplicationController.getMyApplications` | Список своих заявок (DTO `ApplicationSummary`). |
-| `applicationService.getAllApplications()` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `GET /api/applications/all`, `ApplicationController.getAllApplications` | Все заявки с именами заявителей (DTO `ApplicationView`); доступен мэру своего города и сотрудникам платформы. Для мэра выдаются заявки только его города. |
+| `applicationService.getAllApplications()` | `shared/menu/employee-applications-menu/employee-applications-menu.ts` | `GET /api/applications/all`, `ApplicationController.getAllApplications` | Все заявки с именами заявителей (DTO `ApplicationView`); доступен директору мэрии и сотрудникам платформы. Для директора выдаются заявки только его города. |
 
 ### 1.10. Выборы
 
